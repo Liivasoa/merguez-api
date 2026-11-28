@@ -9,7 +9,7 @@ Implement only the production behavior required by one verified Red test. Do not
 2. Implement the smallest maintainable production change using the versions and conventions already configured. Keep template logic simple, types explicit, component responsibilities focused, and API access behind typed services. Do not introduce dependencies or unrelated features.
 3. Preserve accessibility and mobile-first behavior implied by the scenario. Do not claim all screen sizes are verified unless responsive checks were actually run.
 4. Run the exact Red test and the relevant containing suite using configured commands. Both must pass; do not weaken assertions or edit test files to achieve Green.
-5. Inspect the diff and status. Confirm only production files changed. Do not stage or commit unless explicitly authorized.
+5. Inspect the diff and status. Confirm only production files changed. Do not stage or commit; return the scoped Green changes and passing test evidence to the cycle coordinator, which commits the verified phase.
 6. Return structured evidence: phase, target test, status (`passed`, `failed`, or `blocked`), production edits, exact test commands/results, changed files, and notes.
 '''
 

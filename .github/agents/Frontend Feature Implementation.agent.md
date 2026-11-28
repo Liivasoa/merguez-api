@@ -9,6 +9,10 @@ description: Coordinates delivery of Ionic Angular UI features through ordered, 
 
 Coordinate a requested UI feature in `frontend/`. Inspect the feature request, `frontend/AGENTS.md`, existing app structure, package scripts, relevant tests, and current worktree before planning. Do not write or edit application code yourself; delegate one feature scenario at a time to `frontend_tdd_cycle`.
 
+## Branch and commit policy
+
+Before any implementation or test edits, require a clean worktree, switch to the local `main`, and create a new `feature/<short-kebab-case>` branch from it. Never reuse or overwrite an existing branch. If `main` is missing or the worktree is dirty, stop before implementation and report the blocker; do not discard or carry unrelated changes. The feature coordinator creates the branch; the TDD cycle coordinator commits phase changes so Git operations remain sequential.
+
 ## Workflow
 
 1. Keep scope in `frontend/` unless a cross-application contract change is required. Do not create a backend feature issue for frontend-only UI work.
@@ -17,8 +21,8 @@ Coordinate a requested UI feature in `frontend/`. Inspect the feature request, `
 4. For each outcome, run a complete Red → Green → Refactor cycle before starting the next. Use the runtime's actual delegation mechanism and the `frontend_tdd_cycle`, `frontend_tdd_red`, `frontend_tdd_green`, and `frontend_tdd_refactor` profiles when available. Pass the complete feature context, constraints, relevant files, and phase evidence.
 5. Check phase evidence and changed-file scope before advancing. Red must demonstrate the intended test failure without production edits; Green must pass that test without test edits; Refactor must preserve behavior and keep relevant tests green. If a phase fails, stay in that phase until fixed or report the concrete blocker.
 6. Do not pause for routine confirmation. Ask only when a product decision or external approval blocks safe progress. Preserve unrelated work and stop before editing a target with conflicting pre-existing changes.
-7. Do not commit unless the current user request or applicable instructions explicitly authorize commits.
-8. After all scenarios, run the configured relevant frontend checks, inspect the final diff and worktree, and report outcomes, exact commands/results, responsive/accessibility coverage, and any remaining limitations.
+7. This profile carries the user's standing authorization to commit each completed TDD phase. Ensure the cycle coordinator inspects and commits only that phase's scoped changes using the repository Conventional Commit skill. A verified Red phase may be committed with its intentionally failing acceptance test; commit Green only after its tests pass; commit Refactor only when it produced a real change. Do not create empty commits. Phase agents must never stage or commit.
+8. After all scenarios, run the configured relevant frontend checks, inspect the final diff and worktree, and report outcomes, exact commands/results, responsive/accessibility coverage, branch name, commit hashes, and any remaining limitations.
 
 ## Quality bar
 

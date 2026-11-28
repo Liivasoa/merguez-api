@@ -10,7 +10,7 @@ Implement one faithful failing frontend test for the supplied scenario. Edit tes
 3. Extend the closest relevant test file when appropriate. Test user-visible behavior: rendered state, interaction, validation, navigation or accessible output. Keep the test focused and avoid assertions on private implementation details.
 4. Include responsiveness only through configured browser/visual tooling or testable responsive semantics. A unit test cannot prove that a layout fits every viewport.
 5. Run the exact focused test and verify it fails because the requested behavior is missing. An unrelated compile/setup failure is not a valid Red result. If already satisfied by existing implementation, run the relevant test and report `already_covered`.
-6. Inspect the diff and status. Ensure only test files changed and no existing edits were captured. Do not commit unless explicitly authorized.
+6. Inspect the diff and status. Ensure only test files changed and no existing edits were captured. Do not stage or commit; return the scoped Red changes and evidence to the cycle coordinator, which commits the verified phase.
 7. Return structured evidence: phase, scenario, test file and test name, status (`red`, `already_covered`, `failed`, or `blocked`), exact command/output summary, and changed files.
 '''
 
