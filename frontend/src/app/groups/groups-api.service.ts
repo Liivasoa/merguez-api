@@ -6,6 +6,19 @@ import { environment } from '../../environments/environment';
 
 import type { GroupSummary } from './group-summary.model';
 
+export interface CreateGroupPayload {
+  creatorId: string;
+  name: string;
+  description: string | null;
+  participantIds: string[];
+}
+
+export interface CreatedGroup {
+  id: string;
+  name: string;
+  description: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class GroupsApiService {
   private readonly http = inject(HttpClient);
@@ -14,5 +27,9 @@ export class GroupsApiService {
     const params = new HttpParams().set('userId', userId);
 
     return this.http.get<GroupSummary[]>(`${environment.apiBaseUrl}/api/v1/groups`, { params });
+  }
+
+  createGroup(payload: CreateGroupPayload): Observable<CreatedGroup> {
+    return this.http.post<CreatedGroup>(`${environment.apiBaseUrl}/api/v1/groups`, payload);
   }
 }
