@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { HomePage } from './home.page';
 
@@ -12,7 +13,7 @@ describe('HomePage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -76,7 +77,8 @@ describe('HomePage', () => {
 
     const emptyState = fixture.nativeElement.querySelector('[role="status"]');
     expect(emptyState?.textContent).toContain('Aucun groupe');
-    expect(fixture.nativeElement.querySelectorAll('.group-card')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelectorAll('.group-card:not(.group-card--create)')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelector('.group-card--create')).toBeTruthy();
   });
 
   it('shows an accessible error state and can retry loading groups', () => {
