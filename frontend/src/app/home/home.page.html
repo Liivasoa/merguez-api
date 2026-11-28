@@ -68,3 +68,14 @@
     }
   </main>
 </ion-content>
+
+<ion-toast
+  cssClass="group-created-toast"
+  [isOpen]="successMessage() !== null"
+  [message]="successMessage() ?? ''"
+  icon="checkmark-circle-outline"
+  color="success"
+  duration="4500"
+  position="middle"
+  (didDismiss)="dismissSuccessToast()"
+></ion-toast>

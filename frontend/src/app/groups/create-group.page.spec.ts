@@ -8,6 +8,8 @@ import { environment } from '../../environments/environment';
 import { routes } from '../app.routes';
 import { HomePage } from '../home/home.page';
 
+import { GroupNotificationsService } from './group-notifications.service';
+
 describe('Create group navigation', () => {
   it('opens an accessible group creation form from the last group card', async () => {
     await TestBed.configureTestingModule({
@@ -33,9 +35,14 @@ describe('Create group navigation', () => {
 
     const page = harness.routeNativeElement;
     expect(page?.querySelector('h1')?.textContent).toContain('Créer un groupe');
+    expect(page?.querySelector('ion-buttons[slot="start"] ion-back-button')).toBeTruthy();
     expect(page?.querySelector('input[aria-label="Nom du groupe"]')).toBeTruthy();
     expect(page?.querySelector('textarea[aria-label="Description (facultative)"]')).toBeTruthy();
     expect(page?.querySelector('input[aria-label="Identifiant UUID du participant"]')).toBeTruthy();
+    expect(page?.querySelector('.create-group-form__participant-add')?.getAttribute('aria-label')).toBe(
+      'Ajouter un participant',
+    );
+    expect(page?.textContent).not.toContain('Retour à mes groupes');
     expect(page?.textContent).toContain('UUID');
 
     httpTestingController.verify();
@@ -43,7 +50,7 @@ describe('Create group navigation', () => {
 });
 
 describe('Create group submission', () => {
-  it('creates a group and returns to the refreshed group list', async () => {
+  it('creates a group and resets the full form', async () => {
     await TestBed.configureTestingModule({
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
@@ -55,10 +62,9 @@ describe('Create group submission', () => {
     const page = harness.routeNativeElement;
     const name = page?.querySelector<HTMLInputElement>('input[name="name"]');
     const description = page?.querySelector<HTMLTextAreaElement>('textarea[name="description"]');
-    const participants = page?.querySelector<HTMLInputElement>('input[name="participantIds"]');
     const submit = page?.querySelector<HTMLButtonElement>('button[type="submit"]');
 
-    if (!name || !description || !participants || !submit) {
+    if (!name || !description || !submit) {
       throw new Error('The group creation form must expose its fields and a submit button.');
     }
 
@@ -66,8 +72,28 @@ describe('Create group submission', () => {
     name.dispatchEvent(new Event('input', { bubbles: true }));
     description.value = 'Entraînements du mardi';
     description.dispatchEvent(new Event('input', { bubbles: true }));
-    participants.value = '22222222-2222-2222-2222-222222222222';
-    participants.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const participantIds = [
+      '22222222-2222-2222-2222-222222222222',
+      '44444444-4444-4444-4444-444444444444',
+      '55555555-5555-5555-5555-555555555555',
+    ];
+    for (const participantId of participantIds) {
+      const participantInput = page?.querySelector<HTMLInputElement>('input[name="participantId"]');
+      const addParticipant = page?.querySelector<HTMLButtonElement>('.create-group-form__participant-add');
+      if (!participantInput || !addParticipant) {
+        throw new Error('The participant input and add button must be available.');
+      }
+      participantInput.value = participantId;
+      participantInput.dispatchEvent(new Event('input', { bubbles: true }));
+      addParticipant.click();
+      harness.detectChanges();
+      expect(page?.querySelectorAll('.create-group-form__participant-row')).toHaveLength(
+        participantIds.indexOf(participantId) + 1,
+      );
+      expect(page?.querySelector<HTMLInputElement>('input[name="participantId"]')?.value).toBe('');
+    }
+    expect(page?.querySelectorAll('.create-group-form__participant-row')).toHaveLength(3);
     submit.click();
 
     const createRequest = httpTestingController.expectOne('/api/v1/groups');
@@ -76,7 +102,7 @@ describe('Create group submission', () => {
       creatorId: environment.currentUserId,
       name: 'Club Atlas',
       description: 'Entraînements du mardi',
-      participantIds: ['22222222-2222-2222-2222-222222222222'],
+      participantIds,
     });
     createRequest.flush({
       id: '33333333-3333-3333-3333-333333333333',
@@ -98,7 +124,7 @@ describe('Create group submission', () => {
           id: '33333333-3333-3333-3333-333333333333',
           name: 'Club Atlas',
           description: 'Entraînements du mardi',
-          memberCount: 2,
+          memberCount: 4,
           scheduledSessionCount: 0,
           admin: true,
         },
@@ -108,6 +134,9 @@ describe('Create group submission', () => {
 
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Mes groupes');
     expect(harness.routeNativeElement?.textContent).toContain('Club Atlas');
+    expect(TestBed.inject(GroupNotificationsService).successMessage()).toBe(
+      'Le groupe « Club Atlas » a été créé avec succès.',
+    );
     httpTestingController.verify();
   });
 
@@ -123,10 +152,11 @@ describe('Create group submission', () => {
     const page = harness.routeNativeElement;
     const name = page?.querySelector<HTMLInputElement>('input[name="name"]');
     const description = page?.querySelector<HTMLTextAreaElement>('textarea[name="description"]');
-    const participants = page?.querySelector<HTMLInputElement>('input[name="participantIds"]');
+    const participants = page?.querySelector<HTMLInputElement>('input[name="participantId"]');
+    const addParticipant = page?.querySelector<HTMLButtonElement>('.create-group-form__participant-add');
     const submit = page?.querySelector<HTMLButtonElement>('button[type="submit"]');
 
-    if (!name || !description || !participants || !submit) {
+    if (!name || !description || !participants || !addParticipant || !submit) {
       throw new Error('The group creation form must expose its fields and a submit button.');
     }
 
@@ -136,6 +166,8 @@ describe('Create group submission', () => {
     description.dispatchEvent(new Event('input', { bubbles: true }));
     participants.value = '22222222-2222-2222-2222-222222222222';
     participants.dispatchEvent(new Event('input', { bubbles: true }));
+    addParticipant.click();
+    harness.detectChanges();
     submit.click();
 
     httpTestingController
@@ -164,16 +196,16 @@ describe('Create group submission', () => {
     await harness.navigateByUrl('/groups/new');
 
     const page = harness.routeNativeElement;
-    const participants = page?.querySelector<HTMLInputElement>('input[name="participantIds"]');
-    const submit = page?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const participants = page?.querySelector<HTMLInputElement>('input[name="participantId"]');
+    const addParticipant = page?.querySelector<HTMLButtonElement>('.create-group-form__participant-add');
 
-    if (!participants || !submit) {
-      throw new Error('The participant field and submit button must be available.');
+    if (!participants || !addParticipant) {
+      throw new Error('The participant field and add button must be available.');
     }
 
     participants.value = 'not-a-uuid';
     participants.dispatchEvent(new Event('input', { bubbles: true }));
-    submit.click();
+    addParticipant.click();
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain(
       'Identifiant UUID valide',
@@ -182,10 +214,10 @@ describe('Create group submission', () => {
 
     participants.value = environment.currentUserId;
     participants.dispatchEvent(new Event('input', { bubbles: true }));
-    submit.click();
+    addParticipant.click();
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain(
-      'au moins un autre membre',
+      'Vous ne pouvez pas vous ajouter',
     );
     httpTestingController.expectNone('/api/v1/groups');
     httpTestingController.verify();

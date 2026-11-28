@@ -1,30 +1,57 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { personAddOutline, personRemoveOutline } from 'ionicons/icons';
 import { finalize } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
+import { GroupNotificationsService } from './group-notifications.service';
 import { GroupsApiService } from './groups-api.service';
 
 @Component({
   selector: 'app-create-group',
   templateUrl: './create-group.page.html',
   styleUrl: './create-group.page.scss',
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, RouterLink],
+  imports: [
+    IonBackButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonTitle,
+    IonToolbar,
+    ReactiveFormsModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateGroupPage {
   private readonly groupsApi = inject(GroupsApiService);
+  private readonly notifications = inject(GroupNotificationsService);
   private readonly router = inject(Router);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   name = '';
   description = '';
-  participantIds = '';
+  participantIds: string[] = [];
+  participantInput = new FormControl('', { nonNullable: true });
   isSubmitting = false;
   validationMessage: string | null = null;
   errorMessage: string | null = null;
+
+  constructor() {
+    addIcons({ personAddOutline, personRemoveOutline });
+  }
 
   updateName(event: Event): void {
     if (event.target instanceof HTMLInputElement) {
@@ -40,9 +67,36 @@ export class CreateGroupPage {
     }
   }
 
-  updateParticipantIds(event: Event): void {
-    if (event.target instanceof HTMLInputElement) {
-      this.participantIds = event.target.value;
+  updateParticipantId(): void {
+    this.clearMessages();
+  }
+
+  addParticipant(): void {
+    this.clearMessages();
+    const participantId = this.participantInput.value.trim();
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    if (!uuidPattern.test(participantId)) {
+      this.validationMessage = 'Identifiant UUID valide attendu pour ce participant.';
+      return;
+    }
+    if (participantId.toLowerCase() === environment.currentUserId.toLowerCase()) {
+      this.validationMessage = 'Vous ne pouvez pas vous ajouter comme participant.';
+      return;
+    }
+    if (this.participantIds.some((addedId) => addedId.toLowerCase() === participantId.toLowerCase())) {
+      this.validationMessage = 'Ce participant est déjà ajouté.';
+      return;
+    }
+
+    this.participantIds = [...this.participantIds, participantId];
+    this.participantInput.reset('');
+    this.changeDetector.markForCheck();
+  }
+
+  removeParticipant(index: number): void {
+    if (index >= 0 && index < this.participantIds.length) {
+      this.participantIds = this.participantIds.filter((_, participantIndex) => participantIndex !== index);
       this.clearMessages();
     }
   }
@@ -54,10 +108,7 @@ export class CreateGroupPage {
     }
     this.clearMessages();
 
-    const participantIds = this.participantIds
-      .split(',')
-      .map((participantId) => participantId.trim())
-      .filter(Boolean);
+    const participantIds = this.participantIds.map((participantId) => participantId.trim());
     const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
     if (participantIds.some((participantId) => !uuidPattern.test(participantId))) {
@@ -98,7 +149,13 @@ export class CreateGroupPage {
         }),
       )
       .subscribe({
-        next: () => {
+        next: (createdGroup) => {
+          this.name = '';
+          this.description = '';
+          this.participantIds = [];
+          this.participantInput.reset('');
+          this.changeDetector.markForCheck();
+          this.notifications.notifyGroupCreated(createdGroup.name);
           void this.router.navigateByUrl('/home');
         },
         error: () => {

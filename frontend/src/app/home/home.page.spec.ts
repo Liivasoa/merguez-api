@@ -66,6 +66,42 @@ describe('HomePage', () => {
     expect(pageText).not.toContain('Grappling Club');
   });
 
+  it('reloads the group list when the cached page is entered again', () => {
+    httpTestingController
+      .expectOne(
+        (request) =>
+          request.url === '/api/v1/groups' && request.params.get('userId') === '11111111-1111-1111-1111-111111111111',
+      )
+      .flush([]);
+    fixture.detectChanges();
+
+    component.ionViewWillEnter();
+    httpTestingController.expectNone(
+      (request) =>
+        request.url === '/api/v1/groups' && request.params.get('userId') === '11111111-1111-1111-1111-111111111111',
+    );
+
+    component.ionViewWillEnter();
+    const refreshRequest = httpTestingController.expectOne(
+      (request) =>
+        request.url === '/api/v1/groups' && request.params.get('userId') === '11111111-1111-1111-1111-111111111111',
+    );
+    expect(refreshRequest.request.method).toBe('GET');
+    refreshRequest.flush([
+      {
+        id: '33333333-3333-3333-3333-333333333333',
+        name: 'Club Atlas',
+        description: null,
+        memberCount: 2,
+        scheduledSessionCount: 0,
+        admin: true,
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Club Atlas');
+  });
+
   it('shows an accessible empty state when the current user has no groups', () => {
     httpTestingController
       .expectOne(

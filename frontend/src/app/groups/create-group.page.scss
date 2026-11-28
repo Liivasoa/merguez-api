@@ -65,6 +65,66 @@
   resize: vertical;
 }
 
+.create-group-form__participants {
+  display: grid;
+  gap: 1rem;
+}
+
+.create-group-form__participants h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.create-group-form__participant-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.create-group-form__participant-id {
+  min-width: 0;
+  padding-block: 0.75rem;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+
+.create-group-form__participant-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.create-group-form__participant-add,
+.create-group-form__participant-remove {
+  display: inline-grid;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  place-items: center;
+}
+
+.create-group-form__participant-add {
+  justify-self: start;
+  color: var(--ion-color-success);
+}
+
+.create-group-form__participant-remove {
+  color: var(--ion-color-danger);
+}
+
+.create-group-form__participant-add ion-icon,
+.create-group-form__participant-remove ion-icon {
+  font-size: 1.5rem;
+}
+
 .create-group-form__message {
   margin: 0;
   color: var(--ion-color-danger-shade);
@@ -90,7 +150,8 @@
 
 .create-group-form__field input:focus-visible,
 .create-group-form__field textarea:focus-visible,
-.create-group-form__back:focus-visible,
+.create-group-form__participant-add:focus-visible,
+.create-group-form__participant-remove:focus-visible,
 .create-group-form__submit:focus-visible {
   outline: 3px solid var(--ion-color-primary);
   outline-offset: 3px;
@@ -102,12 +163,4 @@
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.45;
-}
-
-.create-group-form__back {
-  width: fit-content;
-  min-height: 2.75rem;
-  align-content: center;
-  color: var(--ion-color-primary-shade);
-  font-weight: 600;
 }

@@ -1,5 +1,8 @@
 <ion-header>
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Groupes"></ion-back-button>
+    </ion-buttons>
     <ion-title>Créer un groupe</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -44,24 +47,48 @@
         ></textarea>
       </label>
 
-      <label class="create-group-form__field">
-        <span>Identifiant du participant <span aria-hidden="true">*</span></span>
-        <input
-          type="text"
-          name="participantIds"
-          aria-label="Identifiant UUID du participant"
-          aria-describedby="participant-uuid-help"
-          [value]="participantIds"
-          (input)="updateParticipantIds($event)"
-          required
-          autocomplete="off"
-          inputmode="text"
-        />
+      <section class="create-group-form__participants" aria-label="Participants">
+        <h2>Participants <span aria-hidden="true">*</span></h2>
         <span class="create-group-form__help" id="participant-uuid-help">
-          Saisissez l’identifiant UUID d’au moins un autre membre. Plusieurs identifiants peuvent être séparés par des
-          virgules.
+          Saisissez l’identifiant UUID d’au moins un autre membre.
         </span>
-      </label>
+        @for (participantId of participantIds; track $index) {
+        <div class="create-group-form__participant-row">
+          <span class="create-group-form__participant-id">{{ participantId }}</span>
+          <button
+            class="create-group-form__participant-remove"
+            type="button"
+            [attr.aria-label]="'Retirer le participant ' + participantId"
+            (click)="removeParticipant($index)"
+          >
+            <ion-icon name="person-remove-outline" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+        }
+        <div class="create-group-form__participant-entry">
+          <label class="create-group-form__field">
+            <span>Identifiant UUID du participant</span>
+            <input
+              type="text"
+              name="participantId"
+              aria-label="Identifiant UUID du participant"
+              aria-describedby="participant-uuid-help"
+              [formControl]="participantInput"
+              (input)="updateParticipantId()"
+              autocomplete="off"
+              inputmode="text"
+            />
+          </label>
+          <button
+            class="create-group-form__participant-add"
+            type="button"
+            aria-label="Ajouter un participant"
+            (click)="addParticipant()"
+          >
+            <ion-icon name="person-add-outline" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+      </section>
 
       @if (validationMessage) {
       <p class="create-group-form__message" role="alert">{{ validationMessage }}</p>
@@ -73,7 +100,6 @@
         {{ isSubmitting ? 'Création en cours…' : 'Créer le groupe' }}
       </button>
 
-      <a class="create-group-form__back" routerLink="/home">Retour à mes groupes</a>
     </form>
   </main>
 </ion-content>
