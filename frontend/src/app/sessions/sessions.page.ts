@@ -55,18 +55,18 @@ export class SessionsPage implements OnInit {
       });
   }
 
-  dayInitial(day: SessionDay): string {
-    const initials: Record<SessionDay, string> = {
-      MONDAY: 'L',
-      TUESDAY: 'M',
-      WEDNESDAY: 'M',
-      THURSDAY: 'J',
-      FRIDAY: 'V',
-      SATURDAY: 'S',
-      SUNDAY: 'D',
+  dayAbbreviation(day: SessionDay): string {
+    const abbreviations: Record<SessionDay, string> = {
+      MONDAY: 'Lun',
+      TUESDAY: 'Mar',
+      WEDNESDAY: 'Mer',
+      THURSDAY: 'Jeu',
+      FRIDAY: 'Ven',
+      SATURDAY: 'Sam',
+      SUNDAY: 'Dim',
     };
 
-    return initials[day];
+    return abbreviations[day];
   }
 
   dayLabel(day: SessionDay): string {
