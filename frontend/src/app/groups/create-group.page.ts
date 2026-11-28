@@ -78,13 +78,17 @@ export class CreateGroupPage {
       return;
     }
 
+    const uniqueParticipantIds = new Map(
+      otherParticipantIds.map((participantId) => [participantId.toLowerCase(), participantId]),
+    );
+
     this.isSubmitting = true;
     this.groupsApi
       .createGroup({
         creatorId: environment.currentUserId,
         name,
         description: this.description.trim() || null,
-        participantIds: [...new Map(otherParticipantIds.map((participantId) => [participantId.toLowerCase(), participantId])).values()],
+        participantIds: [...uniqueParticipantIds.values()],
       })
       .pipe(
         finalize(() => {
