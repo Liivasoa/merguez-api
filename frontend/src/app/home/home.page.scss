@@ -37,6 +37,39 @@
   line-height: 1.5;
 }
 
+.groups-page__status {
+  margin: 0;
+  color: var(--ion-color-medium-shade);
+}
+
+.groups-page__error {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  color: var(--ion-color-danger);
+}
+
+.groups-page__error p {
+  margin: 0;
+}
+
+.groups-page__error button {
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.groups-page__error button:focus-visible {
+  outline: 3px solid var(--ion-color-primary);
+  outline-offset: 3px;
+}
+
 .groups-list {
   display: grid;
   gap: 0.875rem;
@@ -108,7 +141,9 @@
 }
 
 .group-card__description,
-.group-card__members {
+.group-card__members,
+.group-card__sessions,
+.group-card__admin {
   color: var(--ion-color-medium-shade);
   font-size: 0.875rem;
   line-height: 1.4;

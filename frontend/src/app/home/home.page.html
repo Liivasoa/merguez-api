@@ -9,27 +9,49 @@
     <header class="groups-page__heading">
       <p class="groups-page__eyebrow">Entraînez-vous ensemble</p>
       <h1>Mes groupes</h1>
-      <p class="groups-page__description">
-        Retrouvez vos groupes et gardez vos entraînements au même endroit.
-      </p>
+      <p class="groups-page__description">Retrouvez vos groupes et gardez vos entraînements au même endroit.</p>
     </header>
 
+    @if (isLoading) {
+    <p class="groups-page__status" role="status">Chargement des groupes…</p>
+    } @else if (hasError) {
+    <div class="groups-page__error" role="alert">
+      <p>Impossible de charger vos groupes. Réessayez.</p>
+      <button type="button" (click)="loadGroups()" aria-label="Réessayer">Réessayer</button>
+    </div>
+    } @else if (groups.length === 0) {
+    <p class="groups-page__status" role="status">Aucun groupe pour le moment.</p>
+    } @else {
     <section class="groups-list" aria-label="Liste de mes groupes">
-      @for (group of groups; track group.id) {
-        <button class="group-card" type="button" [attr.aria-label]="group.name + ', ' + group.memberCount + ' membres'">
-          <span class="group-card__icon" aria-hidden="true">
-            <ion-icon name="people-outline"></ion-icon>
+      @for (group of groups; track $index) {
+      <button
+        class="group-card"
+        type="button"
+        [attr.aria-label]="
+              group.name + ', ' + group.memberCount + (group.memberCount === 1 ? ' membre' : ' membres')
+            "
+      >
+        <span class="group-card__icon" aria-hidden="true">
+          <ion-icon name="people-outline"></ion-icon>
+        </span>
+        <span class="group-card__details">
+          <span class="group-card__name">{{ group.name }}</span>
+          <span class="group-card__description">{{ group.description ?? 'Aucune description' }}</span>
+          <span class="group-card__members">
+            {{ group.memberCount }} {{ group.memberCount === 1 ? 'membre' : 'membres' }}
           </span>
-          <span class="group-card__details">
-            <span class="group-card__name">{{ group.name }}</span>
-            <span class="group-card__description">{{ group.description }}</span>
-            <span class="group-card__members">
-              {{ group.memberCount }} {{ group.memberCount === 1 ? 'membre' : 'membres' }}
-            </span>
+          <span class="group-card__sessions">
+            {{ group.scheduledSessionCount }} {{ group.scheduledSessionCount === 1 ? 'séance programmée' : 'séances
+            programmées' }}
           </span>
-          <ion-icon class="group-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
-        </button>
+          @if (group.admin) {
+          <span class="group-card__admin">Administrateur</span>
+          }
+        </span>
+        <ion-icon class="group-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
       }
     </section>
+    }
   </main>
 </ion-content>

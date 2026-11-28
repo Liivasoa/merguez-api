@@ -1,14 +1,13 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { chevronForwardOutline, peopleOutline } from 'ionicons/icons';
+import { finalize } from 'rxjs';
 
-interface GroupCard {
-  id: string;
-  name: string;
-  description: string;
-  memberCount: number;
-}
+import { environment } from '../../environments/environment';
+import type { GroupSummary } from '../groups/group-summary.model';
+import { GroupsApiService } from '../groups/groups-api.service';
 
 @Component({
   selector: 'app-home',
@@ -17,29 +16,43 @@ interface GroupCard {
   imports: [IonContent, IonHeader, IonIcon, IonTitle, IonToolbar],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomePage {
-  readonly groups: GroupCard[] = [
-    {
-      id: 'grappling-club',
-      name: 'Grappling Club',
-      description: 'Le groupe de votre club',
-      memberCount: 12,
-    },
-    {
-      id: 'open-mat',
-      name: 'Open Mat du jeudi',
-      description: 'Les entraînements entre amis',
-      memberCount: 8,
-    },
-    {
-      id: 'competition-team',
-      name: 'Équipe compétition',
-      description: 'Préparation et suivi des rounds',
-      memberCount: 6,
-    },
-  ];
+export class HomePage implements OnInit {
+  private readonly groupsApi = inject(GroupsApiService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+
+  groups: GroupSummary[] = [];
+  isLoading = true;
+  hasError = false;
 
   constructor() {
     addIcons({ chevronForwardOutline, peopleOutline });
+  }
+
+  ngOnInit(): void {
+    this.loadGroups();
+  }
+
+  loadGroups(): void {
+    this.isLoading = true;
+    this.hasError = false;
+
+    this.groupsApi
+      .listMyGroups(environment.currentUserId)
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+          this.changeDetector.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (groups) => {
+          this.groups = groups;
+          this.changeDetector.markForCheck();
+        },
+        error: () => {
+          this.hasError = true;
+          this.changeDetector.markForCheck();
+        },
+      });
   }
 }
