@@ -264,7 +264,8 @@ public final class Group {
         if (!isMemberOrAdmin(userId)) {
             return Optional.empty();
         }
-        return Optional.of(new GroupSummary(name, description(), members().size(), sessions.size(), isAdmin(userId)));
+        return Optional.of(new GroupSummary(
+                id.value(), name, description(), members().size(), sessions.size(), isAdmin(userId)));
     }
 
     @Override

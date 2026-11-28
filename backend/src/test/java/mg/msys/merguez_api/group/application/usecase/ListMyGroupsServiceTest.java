@@ -20,8 +20,20 @@ class ListMyGroupsServiceTest {
     void returnsGroupSummariesLoadedForTheRequestedUser() {
         UserId requestedUser = new UserId(UUID.randomUUID());
         List<GroupSummary> expectedSummaries = List.of(
-                new GroupSummary("Tuesday dojo", Optional.of("Weekly sessions"), 4, 2, false),
-                new GroupSummary("Thursday dojo", Optional.empty(), 3, 1, true));
+                new GroupSummary(
+                        UUID.fromString("11111111-1111-1111-1111-111111111111"),
+                        "Tuesday dojo",
+                        Optional.of("Weekly sessions"),
+                        4,
+                        2,
+                        false),
+                new GroupSummary(
+                        UUID.fromString("22222222-2222-2222-2222-222222222222"),
+                        "Thursday dojo",
+                        Optional.empty(),
+                        3,
+                        1,
+                        true));
         AtomicReference<UserId> loadedUser = new AtomicReference<>();
         LoadGroupSummariesPort port = userId -> {
             loadedUser.set(userId);

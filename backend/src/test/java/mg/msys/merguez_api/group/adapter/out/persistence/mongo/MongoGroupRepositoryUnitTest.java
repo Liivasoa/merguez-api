@@ -62,8 +62,9 @@ class MongoGroupRepositoryUnitTest {
 
         assertEquals(2, summaries.size());
         assertTrue(summaries.contains(
-                new GroupSummary("Admin dojo", Optional.of("Admin description"), 3, 2, true)));
-        assertTrue(summaries.contains(new GroupSummary("Member dojo", Optional.empty(), 2, 0, false)));
+                new GroupSummary(adminGroup.id().value(), "Admin dojo", Optional.of("Admin description"), 3, 2, true)));
+        assertTrue(summaries.contains(new GroupSummary(
+                memberGroup.id().value(), "Member dojo", Optional.empty(), 2, 0, false)));
         verify(springRepository).findAllByMembersUserId(requestedUser.value().toString());
     }
 

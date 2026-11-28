@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
 import { addIcons } from 'ionicons';
 import { addOutline, chevronForwardOutline, peopleOutline } from 'ionicons/icons';
 import { finalize } from 'rxjs';
@@ -13,7 +14,7 @@ import { GroupsApiService } from '../groups/groups-api.service';
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [IonContent, IonHeader, IonIcon, IonTitle, IonToolbar],
+  imports: [IonContent, IonHeader, IonIcon, IonTitle, IonToolbar, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage implements OnInit {
