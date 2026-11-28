@@ -125,6 +125,21 @@
   font-size: 1.625rem;
 }
 
+.group-card--create {
+  border-style: dashed;
+  border-color: var(--ion-color-primary-tint);
+  background: color-mix(in srgb, var(--ion-color-primary) 3%, var(--ion-background-color, #fff));
+}
+
+.group-card--create .group-card__name {
+  color: var(--ion-color-primary-shade);
+}
+
+.group-card__icon--create {
+  background: transparent;
+  color: var(--ion-color-primary);
+}
+
 .group-card__details {
   display: grid;
   min-width: 0;

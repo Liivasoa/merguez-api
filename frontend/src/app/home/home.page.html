@@ -19,9 +19,10 @@
       <p>Impossible de charger vos groupes. Réessayez.</p>
       <button type="button" (click)="loadGroups()" aria-label="Réessayer">Réessayer</button>
     </div>
-    } @else if (groups.length === 0) {
-    <p class="groups-page__status" role="status">Aucun groupe pour le moment.</p>
     } @else {
+    @if (groups.length === 0) {
+    <p class="groups-page__status" role="status">Aucun groupe pour le moment.</p>
+    }
     <section class="groups-list" aria-label="Liste de mes groupes">
       @for (group of groups; track $index) {
       <button
@@ -51,6 +52,16 @@
         <ion-icon class="group-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
       </button>
       }
+      <button class="group-card group-card--create" type="button" aria-label="Créer un nouveau groupe">
+        <span class="group-card__icon group-card__icon--create" aria-hidden="true">
+          <ion-icon name="add-outline"></ion-icon>
+        </span>
+        <span class="group-card__details">
+          <span class="group-card__name">Créer un nouveau groupe</span>
+          <span class="group-card__description">Lancez un groupe et entraînez-vous ensemble.</span>
+        </span>
+        <ion-icon class="group-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
     </section>
     }
   </main>

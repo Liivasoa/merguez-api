@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@
 import type { OnInit } from '@angular/core';
 import { IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { chevronForwardOutline, peopleOutline } from 'ionicons/icons';
+import { addOutline, chevronForwardOutline, peopleOutline } from 'ionicons/icons';
 import { finalize } from 'rxjs';
 
 import { environment } from '../../environments/environment';
@@ -25,7 +25,7 @@ export class HomePage implements OnInit {
   hasError = false;
 
   constructor() {
-    addIcons({ chevronForwardOutline, peopleOutline });
+    addIcons({ addOutline, chevronForwardOutline, peopleOutline });
   }
 
   ngOnInit(): void {
