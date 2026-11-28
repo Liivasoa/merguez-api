@@ -21,8 +21,6 @@
       <p>Impossible de charger les séances. Réessayez.</p>
       <button type="button" (click)="loadSessions()">Réessayer</button>
     </div>
-    } @else if (sessions.length === 0) {
-    <p class="sessions-page__status" role="status">Aucune séance programmée pour ce groupe.</p>
     } @else {
     <section class="sessions-grid" aria-label="Séances programmées">
       @for (session of sessions; track session.id; let index = $index) {
@@ -38,7 +36,57 @@
         </time>
       </article>
       }
+      <button
+        class="session-card session-card--create"
+        type="button"
+        aria-controls="session-create-form"
+        [attr.aria-expanded]="isCreateFormVisible"
+        (click)="isCreateFormVisible = !isCreateFormVisible"
+      >
+        <ion-icon class="session-card__add-icon" name="add-outline" aria-hidden="true"></ion-icon>
+        <span class="session-card__name">Ajouter séance</span>
+      </button>
     </section>
+    @if (isCreateFormVisible) {
+      <form id="session-create-form" class="session-form" (ngSubmit)="createSession()">
+        <h2>Nouvelle séance</h2>
+        <ion-input
+          label="Nom de la séance (facultatif)"
+          labelPlacement="stacked"
+          name="sessionName"
+          [(ngModel)]="newSessionName"
+        ></ion-input>
+        <ion-select
+          label="Jour"
+          labelPlacement="stacked"
+          name="sessionDay"
+          placeholder="Choisir un jour"
+          [(ngModel)]="newSessionDay"
+          required
+        >
+          @for (day of sessionDays; track day.value) {
+            <ion-select-option [value]="day.value">{{ day.label }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-input
+          type="time"
+          label="Heure de début"
+          labelPlacement="stacked"
+          name="startTime"
+          [(ngModel)]="newSessionStartTime"
+          required
+        ></ion-input>
+        @if (hasCreateError) {
+          <p class="session-form__error" role="alert">Impossible d’ajouter la séance. Vérifiez le jour et l’heure.</p>
+        }
+        <div class="session-form__actions">
+          <ion-button type="button" fill="clear" (click)="isCreateFormVisible = false">Annuler</ion-button>
+          <ion-button type="submit" [disabled]="!newSessionDay || !newSessionStartTime || isSavingSession">
+            {{ isSavingSession ? 'Ajout…' : 'Ajouter' }}
+          </ion-button>
+        </div>
+      </form>
+    }
     }
   </main>
 </ion-content>
