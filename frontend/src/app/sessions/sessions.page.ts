@@ -1,17 +1,46 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import type { OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonInput,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { addOutline } from 'ionicons/icons';
 import { finalize } from 'rxjs';
 
-import type { GroupSession, SessionDay } from '../groups/group-session.model';
+import { environment } from '../../environments/environment';
+import type { CreateGroupSessionRequest, GroupSession, SessionDay } from '../groups/group-session.model';
 import { GroupSessionsApiService } from '../groups/group-sessions-api.service';
 
 @Component({
   selector: 'app-sessions',
   templateUrl: './sessions.page.html',
   styleUrls: ['./sessions.page.scss'],
-  imports: [IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar],
+  imports: [
+    FormsModule,
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonTitle,
+    IonToolbar,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SessionsPage implements OnInit {
@@ -24,6 +53,25 @@ export class SessionsPage implements OnInit {
   sessions: GroupSession[] = [];
   isLoading = true;
   hasError = false;
+  isCreateFormVisible = false;
+  isSavingSession = false;
+  hasCreateError = false;
+  newSessionName = '';
+  newSessionDay: SessionDay | '' = '';
+  newSessionStartTime = '';
+  readonly sessionDays: { value: SessionDay; label: string }[] = [
+    { value: 'MONDAY', label: 'Lundi' },
+    { value: 'TUESDAY', label: 'Mardi' },
+    { value: 'WEDNESDAY', label: 'Mercredi' },
+    { value: 'THURSDAY', label: 'Jeudi' },
+    { value: 'FRIDAY', label: 'Vendredi' },
+    { value: 'SATURDAY', label: 'Samedi' },
+    { value: 'SUNDAY', label: 'Dimanche' },
+  ];
+
+  constructor() {
+    addIcons({ addOutline });
+  }
 
   ngOnInit(): void {
     this.groupId = this.route.snapshot.paramMap.get('groupId') ?? '';
@@ -85,5 +133,43 @@ export class SessionsPage implements OnInit {
 
   formatStartTime(startTime: string): string {
     return startTime.slice(0, 5);
+  }
+
+  createSession(): void {
+    if (!this.newSessionDay || !this.newSessionStartTime || this.isSavingSession) {
+      return;
+    }
+
+    const request: CreateGroupSessionRequest = {
+      requesterId: environment.currentUserId,
+      name: this.newSessionName.trim() || null,
+      day: this.newSessionDay,
+      startTime: this.newSessionStartTime,
+    };
+
+    this.isSavingSession = true;
+    this.hasCreateError = false;
+
+    this.sessionsApi
+      .createGroupSession(this.groupId, request)
+      .pipe(
+        finalize(() => {
+          this.isSavingSession = false;
+          this.changeDetector.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.isCreateFormVisible = false;
+          this.newSessionName = '';
+          this.newSessionDay = '';
+          this.newSessionStartTime = '';
+          this.loadSessions();
+        },
+        error: () => {
+          this.hasCreateError = true;
+          this.changeDetector.markForCheck();
+        },
+      });
   }
 }

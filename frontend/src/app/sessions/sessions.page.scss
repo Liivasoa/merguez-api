@@ -52,6 +52,50 @@
   font-family: 'Roboto', sans-serif;
 }
 
+.session-card--create {
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 2px dashed var(--ion-color-primary-tint);
+  background: var(--ion-color-primary-contrast, #fff);
+  color: var(--ion-color-primary-shade);
+  cursor: pointer;
+}
+
+.session-card--create:focus-visible {
+  outline: 3px solid var(--ion-color-primary);
+  outline-offset: 3px;
+}
+
+.session-card__add-icon {
+  font-size: 2.25rem;
+}
+
+.session-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--ion-color-step-50, #f7f7f7);
+}
+
+.session-form h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.session-form__error {
+  margin: 0;
+  color: var(--ion-color-danger);
+}
+
+.session-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .session-card--0 { background: linear-gradient(145deg, #ffe8cb, #fff5e8); }
 .session-card--1 { background: linear-gradient(145deg, #d7f4e8, #effbf4); }
 .session-card--2 { background: linear-gradient(145deg, #e3e1ff, #f4f2ff); }

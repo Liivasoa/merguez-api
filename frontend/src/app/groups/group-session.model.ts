@@ -7,3 +7,10 @@ export interface GroupSession {
   day: SessionDay;
   startTime: string;
 }
+
+export interface CreateGroupSessionRequest {
+  requesterId: string;
+  name: string | null;
+  day: SessionDay;
+  startTime: string;
+}
