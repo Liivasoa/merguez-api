@@ -27,6 +27,8 @@
       <button
         class="group-card"
         type="button"
+        [routerLink]="['/groups', group.id, 'sessions']"
+        [queryParams]="{ groupName: group.name }"
         [attr.aria-label]="
               group.name + ', ' + group.memberCount + (group.memberCount === 1 ? ' membre' : ' membres')
             "

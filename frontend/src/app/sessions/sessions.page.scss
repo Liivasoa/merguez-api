@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.sessions-page {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 6vw, 3.5rem) clamp(1rem, 5vw, 2.5rem);
+}
+
+.sessions-page__heading {
+  margin-bottom: 2rem;
+}
+
+.sessions-page__eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--ion-color-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sessions-page__heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.sessions-page__status,
+.sessions-page__error {
+  color: var(--ion-color-medium-shade);
+}
+
+.sessions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+
+.session-card {
+  display: flex;
+  min-height: 9rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  font-family: 'Roboto', sans-serif;
+}
+
+.session-card--0 { background: linear-gradient(145deg, #ffe8cb, #fff5e8); }
+.session-card--1 { background: linear-gradient(145deg, #d7f4e8, #effbf4); }
+.session-card--2 { background: linear-gradient(145deg, #e3e1ff, #f4f2ff); }
+.session-card--3 { background: linear-gradient(145deg, #ffdeea, #fff1f5); }
+.session-card--4 { background: linear-gradient(145deg, #d9efff, #eff8ff); }
+.session-card--5 { background: linear-gradient(145deg, #f5edc9, #fcf8e8); }
+.session-card--0 .session-card__day { color: #b45017; }
+.session-card--1 .session-card__day { color: #1c7955; }
+.session-card--2 .session-card__day { color: #574bc1; }
+.session-card--3 .session-card__day { color: #b84470; }
+.session-card--4 .session-card__day { color: #2075ae; }
+.session-card--5 .session-card__day { color: #887018; }
+
+.session-card__day {
+  font-size: clamp(2.5rem, 10vw, 3.5rem);
+  font-weight: 300;
+}
+
+.session-card__name {
+  width: 100%;
+  overflow: hidden;
+  color: #555b6e;
+  font-size: 0.8125rem;
+  font-weight: 300;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-card__time {
+  font-size: 1.125rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 40rem) {
+  .sessions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .sessions-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
