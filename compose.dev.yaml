@@ -1,0 +1,15 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    command: >-
+      sh -c "npm ci --no-audit --no-fund && npm start -- --host 0.0.0.0 --poll 1000 --proxy-config proxy.conf.json"
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+    ports: !override
+      - '4200:4200'
+
+volumes:
+  frontend-node-modules:

@@ -14,9 +14,19 @@ npm ci
 npm start
 ```
 
-## Run in Docker Compose
+## Run in Docker Compose for development
 
-From the repository root, build and start the frontend, API, and MongoDB together:
+Start Angular in watch mode with the frontend source mounted into the container:
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml up --build -d
+```
+
+Open <http://localhost:4200>. Changes under `frontend/` are picked up automatically, and the browser reloads the page. The API remains available through the `/api/` proxy. Stop the stack with `docker compose down`.
+
+## Run the production frontend in Docker Compose
+
+From the repository root, build and start the production frontend, API, and MongoDB together:
 
 ```powershell
 docker compose up --build -d
