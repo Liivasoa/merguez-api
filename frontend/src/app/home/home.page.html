@@ -1,19 +1,35 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
     <ion-title>Merguez</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Merguez</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content>
+  <main class="groups-page">
+    <header class="groups-page__heading">
+      <p class="groups-page__eyebrow">Entraînez-vous ensemble</p>
+      <h1>Mes groupes</h1>
+      <p class="groups-page__description">
+        Retrouvez vos groupes et gardez vos entraînements au même endroit.
+      </p>
+    </header>
 
-  <main class="welcome">
-    <p class="welcome__eyebrow">Entraînez-vous ensemble</p>
-    <h1>Vos sessions de grappling, simplement organisées.</h1>
-    <p class="welcome__description">Merguez vous aide à suivre les rounds et à équilibrer les comptes du groupe.</p>
+    <section class="groups-list" aria-label="Liste de mes groupes">
+      @for (group of groups; track group.id) {
+        <button class="group-card" type="button" [attr.aria-label]="group.name + ', ' + group.memberCount + ' membres'">
+          <span class="group-card__icon" aria-hidden="true">
+            <ion-icon name="people-outline"></ion-icon>
+          </span>
+          <span class="group-card__details">
+            <span class="group-card__name">{{ group.name }}</span>
+            <span class="group-card__description">{{ group.description }}</span>
+            <span class="group-card__members">
+              {{ group.memberCount }} {{ group.memberCount === 1 ? 'membre' : 'membres' }}
+            </span>
+          </span>
+          <ion-icon class="group-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      }
+    </section>
   </main>
 </ion-content>
