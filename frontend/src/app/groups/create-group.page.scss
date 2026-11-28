@@ -1,0 +1,166 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.create-group-page {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 6vw, 3.5rem) clamp(1rem, 5vw, 2.5rem);
+}
+
+.create-group-page__heading {
+  margin-bottom: 2rem;
+}
+
+.create-group-page__eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--ion-color-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.create-group-page__heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.create-group-page__heading > p:last-child {
+  margin: 0.75rem 0 0;
+  color: var(--ion-color-medium-shade);
+  line-height: 1.5;
+}
+
+.create-group-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.create-group-form__field {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--ion-text-color);
+  font-weight: 600;
+}
+
+.create-group-form__field input,
+.create-group-form__field textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ion-color-step-250, rgba(0, 0, 0, 0.2));
+  border-radius: 0.625rem;
+  background: var(--ion-background-color, #fff);
+  color: var(--ion-text-color);
+  font: inherit;
+  font-weight: 400;
+}
+
+.create-group-form__field textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.create-group-form__participants {
+  display: grid;
+  gap: 1rem;
+}
+
+.create-group-form__participants h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.create-group-form__participant-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.create-group-form__participant-id {
+  min-width: 0;
+  padding-block: 0.75rem;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+
+.create-group-form__participant-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.create-group-form__participant-add,
+.create-group-form__participant-remove {
+  display: inline-grid;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  place-items: center;
+}
+
+.create-group-form__participant-add {
+  justify-self: start;
+  color: var(--ion-color-success);
+}
+
+.create-group-form__participant-remove {
+  color: var(--ion-color-danger);
+}
+
+.create-group-form__participant-add ion-icon,
+.create-group-form__participant-remove ion-icon {
+  font-size: 1.5rem;
+}
+
+.create-group-form__message {
+  margin: 0;
+  color: var(--ion-color-danger-shade);
+  line-height: 1.5;
+}
+
+.create-group-form__submit {
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.create-group-form__submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.create-group-form__field input:focus-visible,
+.create-group-form__field textarea:focus-visible,
+.create-group-form__participant-add:focus-visible,
+.create-group-form__participant-remove:focus-visible,
+.create-group-form__submit:focus-visible {
+  outline: 3px solid var(--ion-color-primary);
+  outline-offset: 3px;
+}
+
+.create-group-form__optional,
+.create-group-form__help {
+  color: var(--ion-color-medium-shade);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+}

@@ -35,3 +35,29 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+ion-toast.group-created-toast {
+  --color: #fff;
+  --border-radius: 1rem;
+  --box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 24%);
+  --max-width: min(32rem, calc(100vw - 2.5rem));
+  --min-height: 5rem;
+  --start: 1.25rem;
+  --end: 1.25rem;
+}
+
+ion-toast.group-created-toast::part(content) {
+  padding: 1.25rem 1.5rem;
+}
+
+ion-toast.group-created-toast::part(message) {
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+ion-toast.group-created-toast::part(icon) {
+  color: #fff;
+  font-size: 2rem;
+}
