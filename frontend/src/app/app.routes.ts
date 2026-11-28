@@ -6,6 +6,10 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
+    path: 'groups/:groupId/sessions',
+    loadComponent: () => import('./sessions/sessions.page').then((m) => m.SessionsPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

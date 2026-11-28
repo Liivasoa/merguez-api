@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Groupes"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ groupName }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="sessions-page">
+    <header class="sessions-page__heading">
+      <p class="sessions-page__eyebrow">Planning du groupe</p>
+      <h1>Les séances</h1>
+    </header>
+
+    @if (isLoading) {
+    <p class="sessions-page__status" role="status">Chargement des séances…</p>
+    } @else if (hasError) {
+    <div class="sessions-page__error" role="alert">
+      <p>Impossible de charger les séances. Réessayez.</p>
+      <button type="button" (click)="loadSessions()">Réessayer</button>
+    </div>
+    } @else if (sessions.length === 0) {
+    <p class="sessions-page__status" role="status">Aucune séance programmée pour ce groupe.</p>
+    } @else {
+    <section class="sessions-grid" aria-label="Séances programmées">
+      @for (session of sessions; track session.id; let index = $index) {
+      <article
+        class="session-card"
+        [class]="'session-card session-card--' + (index % 6)"
+        [attr.aria-label]="session.name + ', ' + dayLabel(session.day) + ' à ' + formatStartTime(session.startTime)"
+      >
+        <span class="session-card__day" aria-hidden="true">{{ dayInitial(session.day) }}</span>
+        <span class="session-card__name">{{ session.name }}</span>
+        <time class="session-card__time" [attr.datetime]="session.startTime">
+          {{ formatStartTime(session.startTime) }}
+        </time>
+      </article>
+      }
+    </section>
+    }
+  </main>
+</ion-content>
