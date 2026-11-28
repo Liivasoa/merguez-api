@@ -4,9 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { environment } from '../../environments/environment';
 import { routes } from '../app.routes';
 import { HomePage } from '../home/home.page';
-import { environment } from '../../environments/environment';
 
 describe('Create group navigation', () => {
   it('opens an accessible group creation form from the last group card', async () => {

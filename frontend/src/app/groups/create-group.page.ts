@@ -4,6 +4,7 @@ import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 import { finalize } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+
 import { GroupsApiService } from './groups-api.service';
 
 @Component({
