@@ -49,6 +49,7 @@
   padding: 1rem;
   overflow: hidden;
   border-radius: 1.125rem;
+  font-family: 'Roboto', sans-serif;
 }
 
 .session-card--0 { background: linear-gradient(145deg, #ffe8cb, #fff5e8); }
@@ -65,10 +66,8 @@
 .session-card--5 .session-card__day { color: #887018; }
 
 .session-card__day {
-  color: #353b51;
   font-size: clamp(2.5rem, 10vw, 3.5rem);
-  font-weight: 400;
-  line-height: 0.95;
+  font-weight: 300;
 }
 
 .session-card__name {
@@ -76,14 +75,14 @@
   overflow: hidden;
   color: #555b6e;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 300;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .session-card__time {
   font-size: 1.125rem;
-  font-weight: 750;
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
 }
 
