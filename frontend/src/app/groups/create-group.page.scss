@@ -1,0 +1,89 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.create-group-page {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 6vw, 3.5rem) clamp(1rem, 5vw, 2.5rem);
+}
+
+.create-group-page__heading {
+  margin-bottom: 2rem;
+}
+
+.create-group-page__eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--ion-color-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.create-group-page__heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.create-group-page__heading > p:last-child {
+  margin: 0.75rem 0 0;
+  color: var(--ion-color-medium-shade);
+  line-height: 1.5;
+}
+
+.create-group-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.create-group-form__field {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--ion-text-color);
+  font-weight: 600;
+}
+
+.create-group-form__field input,
+.create-group-form__field textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ion-color-step-250, rgba(0, 0, 0, 0.2));
+  border-radius: 0.625rem;
+  background: var(--ion-background-color, #fff);
+  color: var(--ion-text-color);
+  font: inherit;
+  font-weight: 400;
+}
+
+.create-group-form__field textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.create-group-form__field input:focus-visible,
+.create-group-form__field textarea:focus-visible,
+.create-group-form__back:focus-visible {
+  outline: 3px solid var(--ion-color-primary);
+  outline-offset: 3px;
+}
+
+.create-group-form__optional,
+.create-group-form__help {
+  color: var(--ion-color-medium-shade);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.create-group-form__back {
+  width: fit-content;
+  min-height: 2.75rem;
+  align-content: center;
+  color: var(--ion-color-primary-shade);
+  font-weight: 600;
+}
