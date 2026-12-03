@@ -1,0 +1,220 @@
+:host {
+  display: block;
+  height: 100%;
+  --ion-color-primary: #292929;
+  --ion-color-primary-rgb: 41, 41, 41;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-shade: #171717;
+  --ion-text-color: #1d1d1d;
+  --ion-background-color: #fff;
+}
+
+ion-header ion-toolbar {
+  --background: #fff;
+  --color: #1d1d1d;
+  --border-color: #d6d6d6;
+}
+
+.create-session-page {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 6vw, 3.5rem) clamp(1rem, 5vw, 2.5rem);
+}
+
+.create-session-page__heading {
+  margin-bottom: 2rem;
+}
+
+.create-session-page__eyebrow {
+  margin: 0 0 0.5rem;
+  color: #555;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.create-session-page__heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.create-session-page__heading > p:last-child {
+  margin: 0.75rem 0 0;
+  color: #686868;
+  line-height: 1.5;
+}
+
+.create-session-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.create-session-form ion-input {
+  --highlight-color-focused: var(--ion-color-primary);
+  --highlight-color-valid: var(--ion-color-primary);
+  --highlight-color-invalid: #555;
+  --color: #222;
+  border-bottom: 1px solid #d6d6d6;
+}
+
+.create-session-form__day-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.create-session-form__days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.create-session-form__field {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.name-field {
+  gap: 0.25rem;
+}
+
+.create-session-form__label {
+  color: #292929;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.create-session-form__day-fieldset legend {
+  margin-bottom: 0.75rem;
+  color: #292929;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.create-session-form__time-button {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.create-session-form__time-button::part(native) {
+  display: flex;
+  width: auto;
+  min-width: 13rem;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: 1rem;
+  border: 1px solid var(--ion-color-step-250, rgba(0, 0, 0, 0.2));
+  border-radius: 0.375rem;
+  background: var(--ion-background-color, #fff);
+  box-shadow: none;
+  color: var(--ion-color-primary);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.create-session-form__time-button--selected::part(native) {
+  border-color: var(--ion-color-primary);
+  background: var(--ion-color-primary);
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.16);
+  color: var(--ion-color-primary-contrast);
+}
+
+.create-session-form__time-button--selected::part(native):hover {
+  background: var(--ion-color-primary-shade);
+  box-shadow: 0 0.375rem 1rem rgba(0, 0, 0, 0.2);
+}
+
+.create-session-form__time-button::part(native):focus-visible {
+  outline: 2px solid var(--ion-color-step-350, #d5d5d5);
+  outline-offset: 2px;
+}
+
+.create-session-form__time-button-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.create-session-form__time-button-content ion-icon {
+  font-size: 1.25rem;
+}
+
+.create-session-time-modal {
+  --width: min(calc(100% - 2rem), 22rem);
+  --height: 17rem;
+  --border-radius: 1.25rem;
+  --background: #fff;
+}
+
+.create-session-time-modal ion-datetime {
+  --wheel-highlight-background: rgba(41, 41, 41, 0.12);
+  --wheel-highlight-border-radius: 0.5rem;
+}
+
+.create-session-time-modal ion-datetime::part(wheel-item active) {
+  color: var(--ion-color-primary);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.create-session-form__day {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border: 1px solid var(--ion-color-step-250, rgba(0, 0, 0, 0.2));
+  border-radius: 0.375rem;
+  background: var(--ion-background-color, #fff);
+  color: #292929;
+  font: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.create-session-form__day--selected {
+  border-color: var(--ion-color-primary);
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+}
+
+.create-session-form__day:not(.create-session-form__day--selected):hover {
+  background: #f2f2f2;
+}
+
+.create-session-form__day:focus-visible {
+  outline: 3px solid var(--ion-color-primary);
+  outline-offset: 3px;
+}
+
+.create-session-form__day-check {
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.create-session-form__error {
+  margin: 0;
+  color: #555;
+  line-height: 1.5;
+}
+
+.create-session-form__actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .create-session-form__days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}

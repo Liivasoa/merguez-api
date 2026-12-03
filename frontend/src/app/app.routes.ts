@@ -14,6 +14,10 @@ export const routes: Routes = [
     loadComponent: () => import('./sessions/sessions.page').then((m) => m.SessionsPage),
   },
   {
+    path: 'groups/:groupId/sessions/new',
+    loadComponent: () => import('./sessions/create-session.page').then((m) => m.CreateSessionPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

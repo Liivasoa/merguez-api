@@ -1,79 +1,62 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
-import type { OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonBackButton,
-  IonButton,
   IonButtons,
   IonContent,
   IonHeader,
   IonIcon,
-  IonInput,
-  IonSelect,
-  IonSelectOption,
   IonTitle,
+  IonToast,
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { addOutline } from 'ionicons/icons';
+import { addOutline, checkmarkCircleOutline } from 'ionicons/icons';
 import { finalize } from 'rxjs';
 
-import { environment } from '../../environments/environment';
-import type { CreateGroupSessionRequest, GroupSession, SessionDay } from '../groups/group-session.model';
+import type { GroupSession, SessionDay } from '../groups/group-session.model';
 import { GroupSessionsApiService } from '../groups/group-sessions-api.service';
+import { SessionNotificationsService } from './session-notifications.service';
 
 @Component({
   selector: 'app-sessions',
   templateUrl: './sessions.page.html',
   styleUrls: ['./sessions.page.scss'],
   imports: [
-    FormsModule,
     IonBackButton,
-    IonButton,
     IonButtons,
     IonContent,
     IonHeader,
     IonIcon,
-    IonInput,
-    IonSelect,
-    IonSelectOption,
     IonTitle,
+    IonToast,
     IonToolbar,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SessionsPage implements OnInit {
+export class SessionsPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly sessionsApi = inject(GroupSessionsApiService);
+  private readonly notifications = inject(SessionNotificationsService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
+  readonly successMessage = this.notifications.successMessage;
   groupId = '';
   groupName = 'Groupe';
   sessions: GroupSession[] = [];
   isLoading = true;
   hasError = false;
-  isCreateFormVisible = false;
-  isSavingSession = false;
-  hasCreateError = false;
-  newSessionName = '';
-  newSessionDay: SessionDay | '' = '';
-  newSessionStartTime = '';
-  readonly sessionDays: { value: SessionDay; label: string }[] = [
-    { value: 'MONDAY', label: 'Lundi' },
-    { value: 'TUESDAY', label: 'Mardi' },
-    { value: 'WEDNESDAY', label: 'Mercredi' },
-    { value: 'THURSDAY', label: 'Jeudi' },
-    { value: 'FRIDAY', label: 'Vendredi' },
-    { value: 'SATURDAY', label: 'Samedi' },
-    { value: 'SUNDAY', label: 'Dimanche' },
-  ];
 
   constructor() {
-    addIcons({ addOutline });
+    addIcons({ addOutline, checkmarkCircleOutline });
   }
 
-  ngOnInit(): void {
+  dismissSuccessToast(): void {
+    this.notifications.dismiss();
+  }
+
+  ionViewWillEnter(): void {
     this.groupId = this.route.snapshot.paramMap.get('groupId') ?? '';
     this.groupName = this.route.snapshot.queryParamMap.get('groupName') ?? 'Groupe';
     this.loadSessions();
@@ -82,6 +65,7 @@ export class SessionsPage implements OnInit {
   loadSessions(): void {
     this.isLoading = true;
     this.hasError = false;
+    this.changeDetector.markForCheck();
 
     this.sessionsApi
       .listGroupSessions(this.groupId)
@@ -135,41 +119,9 @@ export class SessionsPage implements OnInit {
     return startTime.slice(0, 5);
   }
 
-  createSession(): void {
-    if (!this.newSessionDay || !this.newSessionStartTime || this.isSavingSession) {
-      return;
-    }
-
-    const request: CreateGroupSessionRequest = {
-      requesterId: environment.currentUserId,
-      name: this.newSessionName.trim() || null,
-      day: this.newSessionDay,
-      startTime: this.newSessionStartTime,
-    };
-
-    this.isSavingSession = true;
-    this.hasCreateError = false;
-
-    this.sessionsApi
-      .createGroupSession(this.groupId, request)
-      .pipe(
-        finalize(() => {
-          this.isSavingSession = false;
-          this.changeDetector.markForCheck();
-        }),
-      )
-      .subscribe({
-        next: () => {
-          this.isCreateFormVisible = false;
-          this.newSessionName = '';
-          this.newSessionDay = '';
-          this.newSessionStartTime = '';
-          this.loadSessions();
-        },
-        error: () => {
-          this.hasCreateError = true;
-          this.changeDetector.markForCheck();
-        },
-      });
+  goToCreateSession(): void {
+    void this.router.navigate(['/groups', this.groupId, 'sessions', 'new'], {
+      queryParams: { groupName: this.groupName },
+    });
   }
 }

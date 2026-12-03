@@ -1,0 +1,103 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="sessionsUrl" text="Séances"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ groupName }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="create-session-page">
+    <header class="create-session-page__heading">
+      <h1>Ajouter une séance</h1>
+      <p>Choisissez le jour et l’heure habituels de cette séance.</p>
+    </header>
+
+    <form class="create-session-form" #sessionForm="ngForm" (ngSubmit)="createSession(sessionForm)" [attr.aria-busy]="isSaving">
+      <div class="create-session-form__field name-field">
+        <span class="create-session-form__label" id="session-name-label">Nom de la séance</span>
+        <ion-input
+          aria-labelledby="session-name-label"
+          name="sessionName"
+          [(ngModel)]="sessionName"
+        ></ion-input>
+      </div>
+
+      <fieldset class="create-session-form__day-fieldset">
+        <legend>Jour d’entraînement</legend>
+        <div class="create-session-form__days" role="group" aria-label="Choisir un jour d’entraînement">
+          @for (day of sessionDays; track day.value) {
+            <button
+              class="create-session-form__day"
+              [class.create-session-form__day--selected]="sessionDay === day.value"
+              type="button"
+              [attr.aria-label]="day.label"
+              [attr.aria-pressed]="sessionDay === day.value"
+              (click)="selectDay(day.value)"
+            >
+              <span>{{ day.label.slice(0, 3) }}</span>
+              @if (sessionDay === day.value) {
+                <span class="create-session-form__day-check" aria-hidden="true">✓</span>
+              }
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <div class="create-session-form__field">
+        <span class="create-session-form__label" id="session-start-time-label">Heure de début</span>
+        <ion-modal class="create-session-time-modal" [keepContentsMounted]="true" #timeModal>
+          <ng-template>
+            <ion-datetime
+              id="session-start-time"
+              name="startTime"
+              presentation="time"
+              locale="fr-FR"
+              hourCycle="h23"
+              minuteValues="0,15,30,45"
+              [preferWheel]="true"
+              [showDefaultButtons]="true"
+              doneText="Valider"
+              cancelText="Annuler"
+              [value]="pickerTime"
+              (ionChange)="onStartTimeChange($event.detail.value)"
+              (ionChange)="timeModal.dismiss()"
+              (ionCancel)="timeModal.dismiss()"
+            >
+              <span slot="time-label">Heure de début</span>
+            </ion-datetime>
+          </ng-template>
+        </ion-modal>
+        <ion-datetime-button
+          class="create-session-form__time-button"
+          [class.create-session-form__time-button--selected]="!!startTime"
+          datetime="session-start-time"
+          [attr.aria-label]="startTime ? 'Heure de début : ' + formatStartTime(startTime) : 'Choisir l’heure de début'"
+        >
+          <span class="create-session-form__time-button-content" slot="time-target">
+            <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+            <span>{{ startTime ? formatStartTime(startTime) : '00h00' }}</span>
+          </span>
+        </ion-datetime-button>
+      </div>
+
+      @if (hasError) {
+        <p class="create-session-form__error" role="alert">
+          Impossible d’ajouter la séance. Vérifiez le jour et l’heure, puis réessayez.
+        </p>
+      }
+
+      <div class="create-session-form__actions">
+        <ion-button type="button" fill="outline" size="large" (click)="navigateToSessions()">
+          <ion-icon slot="start" name="close-outline" aria-hidden="true"></ion-icon>
+          Annuler
+        </ion-button>
+        <ion-button type="submit" size="large" [disabled]="!sessionDay || !startTime || isSaving">
+          <ion-icon slot="start" name="save-outline" aria-hidden="true"></ion-icon>
+          {{ isSaving ? 'Ajout ...' : 'Ajouter' }}
+        </ion-button>
+      </div>
+    </form>
+  </main>
+</ion-content>
