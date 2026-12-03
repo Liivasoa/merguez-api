@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button [defaultHref]="sessionsUrl" text="Séances"></ion-back-button>
+      <ion-back-button [defaultHref]="sessionsUrl" [disabled]="isSaving" text="Séances"></ion-back-button>
     </ion-buttons>
     <ion-title>{{ groupName }}</ion-title>
   </ion-toolbar>
@@ -15,43 +15,52 @@
     </header>
 
     <form class="create-session-form" #sessionForm="ngForm" (ngSubmit)="createSession(sessionForm)" [attr.aria-busy]="isSaving">
-      <div class="create-session-form__field name-field">
+      <div class="create-session-form__field create-session-form__name-field">
         <span class="create-session-form__label" id="session-name-label">Nom de la séance</span>
         <ion-input
           aria-labelledby="session-name-label"
           name="sessionName"
           [(ngModel)]="sessionName"
+          (ngModelChange)="clearError()"
+          [disabled]="isSaving"
         ></ion-input>
       </div>
 
       <fieldset class="create-session-form__day-fieldset">
         <legend>Jour d’entraînement</legend>
-        <div class="create-session-form__days" role="group" aria-label="Choisir un jour d’entraînement">
+        <div class="create-session-form__days">
           @for (day of sessionDays; track day.value) {
-            <button
+            <label
               class="create-session-form__day"
               [class.create-session-form__day--selected]="sessionDay === day.value"
-              type="button"
-              [attr.aria-label]="day.label"
-              [attr.aria-pressed]="sessionDay === day.value"
-              (click)="selectDay(day.value)"
             >
-              <span>{{ day.label.slice(0, 3) }}</span>
-              @if (sessionDay === day.value) {
-                <span class="create-session-form__day-check" aria-hidden="true">✓</span>
-              }
-            </button>
+              <input
+                class="create-session-form__day-control"
+                type="radio"
+                name="sessionDay"
+                [value]="day.value"
+                [(ngModel)]="sessionDay"
+                (ngModelChange)="clearError()"
+                [disabled]="isSaving"
+              />
+              <span class="create-session-form__day-content">
+                <span aria-hidden="true">{{ day.label.slice(0, 3) }}</span>
+                <span class="create-session-form__visually-hidden">{{ day.label }}</span>
+                @if (sessionDay === day.value) {
+                  <span class="create-session-form__day-check" aria-hidden="true">✓</span>
+                }
+              </span>
+            </label>
           }
         </div>
       </fieldset>
 
       <div class="create-session-form__field">
-        <span class="create-session-form__label" id="session-start-time-label">Heure de début</span>
+        <span class="create-session-form__label">Heure de début</span>
         <ion-modal class="create-session-time-modal" [keepContentsMounted]="true" #timeModal>
           <ng-template>
             <ion-datetime
               id="session-start-time"
-              name="startTime"
               presentation="time"
               locale="fr-FR"
               hourCycle="h23"
@@ -73,6 +82,7 @@
           class="create-session-form__time-button"
           [class.create-session-form__time-button--selected]="!!startTime"
           datetime="session-start-time"
+          [disabled]="isSaving"
           [attr.aria-label]="startTime ? 'Heure de début : ' + formatStartTime(startTime) : 'Choisir l’heure de début'"
         >
           <span class="create-session-form__time-button-content" slot="time-target">
@@ -83,17 +93,15 @@
       </div>
 
       @if (hasError) {
-        <p class="create-session-form__error" role="alert">
-          Impossible d’ajouter la séance. Vérifiez le jour et l’heure, puis réessayez.
-        </p>
+        <p class="create-session-form__error" role="alert">Une erreur est survenue. Veuillez r&#233;essayer.</p>
       }
 
       <div class="create-session-form__actions">
-        <ion-button type="button" fill="outline" size="large" (click)="navigateToSessions()">
+        <ion-button class="create-session-form__cancel" type="button" fill="outline" size="large" [disabled]="isSaving" (click)="navigateToSessions()">
           <ion-icon slot="start" name="close-outline" aria-hidden="true"></ion-icon>
           Annuler
         </ion-button>
-        <ion-button type="submit" size="large" [disabled]="!sessionDay || !startTime || isSaving">
+        <ion-button class="create-session-form__submit" type="submit" size="large" [disabled]="!sessionDay || !startTime || isSaving">
           <ion-icon slot="start" name="save-outline" aria-hidden="true"></ion-icon>
           {{ isSaving ? 'Ajout ...' : 'Ajouter' }}
         </ion-button>

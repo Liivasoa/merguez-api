@@ -87,8 +87,7 @@ export class CreateSessionPage implements OnInit {
     this.groupName = this.route.snapshot.queryParamMap.get('groupName') ?? 'Groupe';
   }
 
-  selectDay(day: SessionDay): void {
-    this.sessionDay = day;
+  clearError(): void {
     this.hasError = false;
   }
 
@@ -109,7 +108,7 @@ export class CreateSessionPage implements OnInit {
 
     this.startTime = `${timeMatch[1]}:${timeMatch[2]}`;
     this.pickerTime = this.startTime;
-    this.hasError = false;
+    this.clearError();
     this.changeDetector.markForCheck();
   }
 
@@ -154,7 +153,7 @@ export class CreateSessionPage implements OnInit {
     this.startTime = '';
     this.pickerTime = undefined;
     this.hasError = false;
-    form.resetForm({ sessionName: '' });
+    form.resetForm({ sessionName: '', sessionDay: '' });
     this.changeDetector.markForCheck();
   }
 
