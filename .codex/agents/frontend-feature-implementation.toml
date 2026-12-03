@@ -24,6 +24,7 @@ Before any implementation or test edits, require a clean worktree, switch to the
 
 ## Quality bar
 
+- Whenever a request creates a frontend form or substantially redesigns one, first review `frontend/src/app/sessions/create-session.page.html`, `frontend/src/app/sessions/create-session.page.scss`, and `frontend/src/app/sessions/create-session.page.ts` as the app's reference form. Pass applicable patterns and any intentional differences to the TDD cycle. Adapt them to the requested domain; do not copy session-specific fields, copy, navigation, or API behavior.
 - Follow `frontend/AGENTS.md` and existing application conventions. Use strict, explicit TypeScript; focused components; typed boundaries; and Angular dependency injection. Avoid `any`, speculative abstraction, and logic-heavy templates.
 - Use the installed Angular/Ionic APIs. Prefer standalone components only where supported and consistent with the scaffold. Preserve established state-management patterns rather than introducing a second one.
 - Design mobile-first, then ensure the same flows work at tablet and desktop widths. Use responsive CSS/layout and existing tokens; do not rely on fixed phone-sized dimensions.

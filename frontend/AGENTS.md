@@ -21,6 +21,11 @@ These instructions apply to the Ionic Angular application under `frontend/`. Kee
 - Add or update frontend tests for behavior when the user asks for testing or the selected feature workflow requires them. Report exact commands and results.
 - Keep frontend-specific decisions and instructions here. Put cross-application API contract decisions in root documentation or the relevant backend feature issue.
 
+## Form reference
+
+- Whenever a request creates a frontend form or substantially redesigns one, first review `src/app/sessions/create-session.page.html`, `src/app/sessions/create-session.page.scss`, and `src/app/sessions/create-session.page.ts` as the app's reference form. Reuse applicable patterns for semantic structure, accessible controls and labels, keyboard-visible focus, responsive layout, theme-aware styling, saving/error states, typed submission, and reset behavior.
+- Adapt those patterns to the requested form and current Angular/Ionic APIs. Do not copy session-specific fields, copy, navigation, or API behavior. Check the current reference files rather than relying on memory, and record any intentional differences when handing work between phases.
+
 ## Frontend agent profiles
 
 - For a new or substantial Ionic Angular UI feature, use `.codex/agents/frontend-feature-implementation.toml` (also available as `.github/agents/Frontend Feature Implementation.agent.md`) to coordinate the ordered workflow.
