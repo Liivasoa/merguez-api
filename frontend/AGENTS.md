@@ -24,7 +24,9 @@ These instructions apply to the Ionic Angular application under `frontend/`. Kee
 ## Form reference
 
 - Whenever a request creates a frontend form or substantially redesigns one, first review `src/app/sessions/create-session.page.html`, `src/app/sessions/create-session.page.scss`, and `src/app/sessions/create-session.page.ts` as the app's reference form. Reuse applicable patterns for semantic structure, accessible controls and labels, keyboard-visible focus, responsive layout, theme-aware styling, saving/error states, typed submission, and reset behavior.
-- Adapt those patterns to the requested form and current Angular/Ionic APIs. Do not copy session-specific fields, copy, navigation, or API behavior. Check the current reference files rather than relying on memory, and record any intentional differences when handing work between phases.
+- Keep equivalent forms visually consistent with that reference: match its page width and spacing, field treatment, action alignment, button size, typography, radius, margins, icons, and platform-specific Ionic appearance. Prefer the same Ionic controls and variants for equivalent actions (including `ion-button` with `size="large"`). If native controls are required, reproduce the reference's rendered dimensions and states instead of approximating them with unrelated button styles. Do not leave a visual mismatch as an unexplained difference.
+- Keep submit actions disabled until every required field is valid and every required selection/list has been completed; keep them disabled while saving. Derive this state from the form's current data/validity so it updates as the user edits or adds/removes entries. Optional fields must not block submission. For example, a group form requires a nonblank name and at least one added participant.
+- Adapt patterns to the requested form and current Angular/Ionic APIs. Do not copy session-specific fields, copy, navigation, or API behavior. Check the current reference files rather than relying on memory, and pass applicable visual and validation rules plus intentional differences to every implementation phase.
 
 ## Frontend agent profiles
 

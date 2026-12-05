@@ -11,7 +11,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { personAddOutline, personRemoveOutline } from 'ionicons/icons';
+import { closeOutline, peopleOutline, personAddOutline, personRemoveOutline, saveOutline } from 'ionicons/icons';
 import { finalize } from 'rxjs';
 
 import { environment } from '../../environments/environment';
@@ -49,8 +49,12 @@ export class CreateGroupPage {
   validationMessage: string | null = null;
   errorMessage: string | null = null;
 
+  get canSubmit(): boolean {
+    return this.name.trim().length > 0 && this.participantIds.length > 0;
+  }
+
   constructor() {
-    addIcons({ personAddOutline, personRemoveOutline });
+    addIcons({ closeOutline, peopleOutline, personAddOutline, personRemoveOutline, saveOutline });
   }
 
   updateName(event: Event): void {
@@ -69,6 +73,11 @@ export class CreateGroupPage {
 
   updateParticipantId(): void {
     this.clearMessages();
+  }
+
+  addParticipantFromKeyboard(event: Event): void {
+    event.preventDefault();
+    this.addParticipant();
   }
 
   addParticipant(): void {
@@ -98,6 +107,12 @@ export class CreateGroupPage {
     if (index >= 0 && index < this.participantIds.length) {
       this.participantIds = this.participantIds.filter((_, participantIndex) => participantIndex !== index);
       this.clearMessages();
+    }
+  }
+
+  cancel(): void {
+    if (!this.isSubmitting) {
+      void this.router.navigateByUrl('/home');
     }
   }
 

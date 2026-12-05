@@ -10,9 +10,8 @@
 <ion-content>
   <main class="create-group-page">
     <header class="create-group-page__heading">
-      <p class="create-group-page__eyebrow">Un nouvel espace pour jouer ensemble</p>
       <h1>Créer un groupe</h1>
-      <p>Choisissez un nom et ajoutez au moins un autre membre à votre groupe.</p>
+      <p>Rassemblez vos partenaires au même endroit pour organiser vos prochaines séances.</p>
     </header>
 
     <form
@@ -23,7 +22,7 @@
       novalidate
     >
       <label class="create-group-form__field">
-        <span>Nom du groupe <span aria-hidden="true">*</span></span>
+        <span class="create-group-form__label">Nom du groupe <span aria-hidden="true">*</span></span>
         <input
           type="text"
           name="name"
@@ -32,11 +31,12 @@
           (input)="updateName($event)"
           required
           autocomplete="organization"
+          [disabled]="isSubmitting"
         />
       </label>
 
       <label class="create-group-form__field">
-        <span>Description <span class="create-group-form__optional">(facultative)</span></span>
+        <span class="create-group-form__label">Description <span class="create-group-form__optional">(facultative)</span></span>
         <textarea
           name="description"
           aria-label="Description (facultative)"
@@ -44,22 +44,31 @@
           (input)="updateDescription($event)"
           rows="4"
           maxlength="500"
+          [disabled]="isSubmitting"
         ></textarea>
+        <span class="create-group-form__counter" aria-live="polite">{{ description.length }} / 500</span>
       </label>
 
       <section class="create-group-form__participants" aria-label="Participants">
-        <h2>Participants <span aria-hidden="true">*</span></h2>
-        <span class="create-group-form__help" id="participant-uuid-help">
-          Saisissez l’identifiant UUID d’au moins un autre membre.
-        </span>
+        <div class="create-group-form__section-heading">
+          <div>
+            <h2>Inviter des membres <span aria-hidden="true">*</span></h2>
+            <p class="create-group-form__help" id="participant-uuid-help">
+              Ajoutez au moins une personne avec son identifiant UUID. Vous serez ajouté automatiquement.
+            </p>
+          </div>
+          <span class="create-group-form__participant-count" aria-live="polite">{{ participantIds.length }} membre{{ participantIds.length > 1 ? 's' : '' }}</span>
+        </div>
         @for (participantId of participantIds; track $index) {
         <div class="create-group-form__participant-row">
+          <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
           <span class="create-group-form__participant-id">{{ participantId }}</span>
           <button
             class="create-group-form__participant-remove"
             type="button"
             [attr.aria-label]="'Retirer le participant ' + participantId"
             (click)="removeParticipant($index)"
+            [disabled]="isSubmitting"
           >
             <ion-icon name="person-remove-outline" aria-hidden="true"></ion-icon>
           </button>
@@ -67,7 +76,7 @@
         }
         <div class="create-group-form__participant-entry">
           <label class="create-group-form__field">
-            <span>Identifiant UUID du participant</span>
+            <span class="create-group-form__label">Identifiant UUID</span>
             <input
               type="text"
               name="participantId"
@@ -75,8 +84,11 @@
               aria-describedby="participant-uuid-help"
               [formControl]="participantInput"
               (input)="updateParticipantId()"
+              (keydown.enter)="addParticipantFromKeyboard($event)"
               autocomplete="off"
               inputmode="text"
+              placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+              [disabled]="isSubmitting"
             />
           </label>
           <button
@@ -84,8 +96,10 @@
             type="button"
             aria-label="Ajouter un participant"
             (click)="addParticipant()"
+            [disabled]="isSubmitting"
           >
             <ion-icon name="person-add-outline" aria-hidden="true"></ion-icon>
+            <span>Ajouter</span>
           </button>
         </div>
       </section>
@@ -96,9 +110,16 @@
       <p class="create-group-form__message" role="alert">{{ errorMessage }}</p>
       }
 
-      <button class="create-group-form__submit" type="submit" [disabled]="isSubmitting">
-        {{ isSubmitting ? 'Création en cours…' : 'Créer le groupe' }}
-      </button>
+      <div class="create-group-form__actions">
+        <button class="create-group-form__cancel" type="button" [disabled]="isSubmitting" (click)="cancel()">
+          <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+          Annuler
+        </button>
+        <button class="create-group-form__submit" type="submit" [disabled]="isSubmitting || !canSubmit">
+          <ion-icon name="save-outline" aria-hidden="true"></ion-icon>
+          {{ isSubmitting ? 'Création…' : 'Créer' }}
+        </button>
+      </div>
 
     </form>
   </main>
