@@ -53,6 +53,10 @@ export class CreateGroupPage {
     return this.name.trim().length > 0 && this.participantIds.length > 0;
   }
 
+  get canAddParticipant(): boolean {
+    return !this.isSubmitting && this.participantInput.value.trim().length > 0;
+  }
+
   constructor() {
     addIcons({ closeOutline, peopleOutline, personAddOutline, personRemoveOutline, saveOutline });
   }

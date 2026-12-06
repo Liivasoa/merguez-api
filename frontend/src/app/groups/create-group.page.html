@@ -96,7 +96,7 @@
             type="button"
             aria-label="Ajouter un participant"
             (click)="addParticipant()"
-            [disabled]="isSubmitting"
+            [disabled]="!canAddParticipant"
           >
             <ion-icon name="person-add-outline" aria-hidden="true"></ion-icon>
             <span>Ajouter</span>
