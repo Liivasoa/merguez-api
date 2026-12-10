@@ -30,13 +30,17 @@ export class RoundsConfigurationPage implements OnInit {
   roundDurationMinutes = 6;
   restDurationSeconds = 60;
 
+  readonly maxRoundCount = 100;
   readonly roundCountChoices = [1, 3, 5, 8, 10];
   readonly roundDurationChoices = [3, 5, 6, 10];
   readonly restDurationChoices = [0, 30, 60, 90, 120];
 
   ngOnInit(): void {
     const queryParams = this.route.snapshot.queryParamMap;
-    this.roundCount = this.readPositiveInteger(queryParams.get('roundCount'), this.roundCount);
+    this.roundCount = Math.min(
+      this.maxRoundCount,
+      this.readPositiveInteger(queryParams.get('roundCount'), this.roundCount),
+    );
     this.roundDurationMinutes = this.readPositiveInteger(
       queryParams.get('roundDurationMinutes'),
       this.roundDurationMinutes,
@@ -89,7 +93,7 @@ export class RoundsConfigurationPage implements OnInit {
   }
 
   increaseRoundCount(): void {
-    this.roundCount += 1;
+    this.roundCount = Math.min(this.maxRoundCount, this.roundCount + 1);
   }
 
   decreaseRoundCount(): void {
@@ -97,7 +101,7 @@ export class RoundsConfigurationPage implements OnInit {
   }
 
   selectRoundCount(value: number): void {
-    this.roundCount = Math.max(1, Math.floor(value));
+    this.roundCount = Math.min(this.maxRoundCount, Math.max(1, Math.floor(value)));
   }
 
   increaseRoundDuration(): void {

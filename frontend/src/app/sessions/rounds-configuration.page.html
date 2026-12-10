@@ -21,7 +21,7 @@
         <div class="round-setting__value-row">
           <button type="button" class="round-setting__step" aria-label="Diminuer le nombre de rounds" [disabled]="roundCount <= 1" (click)="decreaseRoundCount()">−</button>
           <output class="round-setting__value" aria-live="polite">{{ roundCount }} {{ roundCount === 1 ? 'round' : 'rounds' }}</output>
-          <button type="button" class="round-setting__step" aria-label="Augmenter le nombre de rounds" (click)="increaseRoundCount()">+</button>
+          <button type="button" class="round-setting__step" aria-label="Augmenter le nombre de rounds" [disabled]="roundCount >= maxRoundCount" (click)="increaseRoundCount()">+</button>
         </div>
         <div class="round-setting__choices" aria-label="Raccourcis du nombre de rounds">
           @for (choice of roundCountChoices; track choice) {

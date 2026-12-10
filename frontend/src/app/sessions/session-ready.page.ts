@@ -43,11 +43,13 @@ export class SessionReadyPage implements OnInit {
     return `/groups/${encodeURIComponent(this.groupId)}/sessions/${encodeURIComponent(this.sessionId)}/start?${query.toString()}`;
   }
 
-  get totalDurationMinutes(): number {
+  get totalDuration(): string {
     const totalSeconds =
       this.roundCount * this.roundDurationMinutes * 60 +
       (this.roundCount - 1) * this.restDurationSeconds;
-    return Math.floor(totalSeconds / 60);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} s`;
   }
 
   formatRestDuration(seconds: number): string {

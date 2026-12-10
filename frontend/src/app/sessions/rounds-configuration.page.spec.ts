@@ -24,7 +24,7 @@ describe('RoundsConfigurationPage', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              paramMap: { get: (name: string) => ({ groupId: 'group-1', sessionId: 'session-1' })[name] ?? null },
+              paramMap: { get: (name: string) => name === 'groupId' ? 'group-1' : name === 'sessionId' ? 'session-1' : null },
               queryParamMap: { get: (name: string) => queryParams[name] ?? null },
             },
           },
@@ -115,6 +115,24 @@ describe('RoundsConfigurationPage', () => {
     expect(pageText).toContain('Durée totale estimée');
     expect(pageText).toContain('6 min');
     expect(fixture.nativeElement.querySelectorAll('[data-segment="rest"]')).toHaveLength(0);
+  });
+
+  it.each(['101', '4294967296'])('bounds restored round count %s and disables increasing at the maximum', (count) => {
+    queryParams = { roundCount: count };
+    fixture = TestBed.createComponent(RoundsConfigurationPage);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.roundCount).toBe(100);
+    expect(fixture.nativeElement.querySelectorAll('[data-segment="round"]')).toHaveLength(100);
+    expect(button('Augmenter le nombre de rounds')?.disabled).toBe(true);
+    fixture.componentInstance.increaseRoundCount();
+    expect(fixture.componentInstance.roundCount).toBe(100);
+    fixture.componentInstance.selectRoundCount(101);
+    expect(fixture.componentInstance.roundCount).toBe(100);
+    click('Diminuer le nombre de rounds');
+    expect(button('Augmenter le nombre de rounds')?.disabled).toBe(false);
+    click('Augmenter le nombre de rounds');
+    expect(fixture.componentInstance.roundCount).toBe(100);
   });
 
   it('restores a selected configuration from navigation and carries it forward with Continue', () => {
