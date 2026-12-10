@@ -14,15 +14,6 @@ ion-header ion-toolbar {
   margin-bottom: 2rem;
 }
 
-.session-ready-page__eyebrow {
-  margin: 0 0 0.5rem;
-  color: var(--ion-color-primary);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .session-ready-page__heading h1 {
   margin: 0;
   font-size: clamp(2rem, 7vw, 2.75rem);
@@ -37,16 +28,14 @@ ion-header ion-toolbar {
 }
 
 .session-ready-summary {
-  padding: 1rem;
-  border: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.12));
-  border-radius: 1rem;
-  background: var(--ion-background-color, #fff);
+  min-width: 0;
 }
 
 .session-ready-summary h2 {
   margin: 0;
   font-size: 1rem;
-  font-weight: 650;
+  color: var(--ion-text-color);
+  font-weight: 600;
 }
 
 .session-ready-summary dl {
