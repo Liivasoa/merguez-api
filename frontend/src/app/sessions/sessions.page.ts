@@ -16,6 +16,7 @@ import { finalize } from 'rxjs';
 
 import type { GroupSession, SessionDay } from '../groups/group-session.model';
 import { GroupSessionsApiService } from '../groups/group-sessions-api.service';
+
 import { SessionNotificationsService } from './session-notifications.service';
 
 @Component({
@@ -123,5 +124,12 @@ export class SessionsPage {
     void this.router.navigate(['/groups', this.groupId, 'sessions', 'new'], {
       queryParams: { groupName: this.groupName },
     });
+  }
+
+  startSession(sessionId: string): void {
+    void this.router.navigate(
+      ['/groups', this.groupId, 'sessions', sessionId, 'start'],
+      { queryParams: { groupName: this.groupName } },
+    );
   }
 }

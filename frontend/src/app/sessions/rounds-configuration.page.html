@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="sessionsUrl" text="Séances"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Démarrer une séance</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="rounds-page">
+    <header class="rounds-page__heading">
+      <h1>Démarrer une séance</h1>
+      <p>Choisissez le rythme des rounds pour cette séance.</p>
+    </header>
+
+    <div class="rounds-settings">
+      <section class="round-setting" aria-labelledby="round-count-title">
+        <h2 id="round-count-title">Nombre de rounds</h2>
+        <div class="round-setting__value-row">
+          <button type="button" class="round-setting__step" aria-label="Diminuer le nombre de rounds" [disabled]="roundCount <= 1" (click)="decreaseRoundCount()">−</button>
+          <output class="round-setting__value" aria-live="polite">{{ roundCount }} {{ roundCount === 1 ? 'round' : 'rounds' }}</output>
+          <button type="button" class="round-setting__step" aria-label="Augmenter le nombre de rounds" [disabled]="roundCount >= maxRoundCount" (click)="increaseRoundCount()">+</button>
+        </div>
+        <div class="round-setting__choices" aria-label="Raccourcis du nombre de rounds">
+          @for (choice of roundCountChoices; track choice) {
+            <button type="button" class="round-setting__choice" [attr.aria-label]="choice + (choice === 1 ? ' round' : ' rounds')" [attr.aria-pressed]="roundCount === choice" (click)="selectRoundCount(choice)">{{ choice }}</button>
+          }
+        </div>
+      </section>
+
+      <section class="round-setting" aria-labelledby="round-duration-title">
+        <h2 id="round-duration-title">Durée d’un round</h2>
+        <div class="round-setting__value-row">
+          <button type="button" class="round-setting__step" aria-label="Diminuer la durée d’un round" [disabled]="roundDurationMinutes <= 1" (click)="decreaseRoundDuration()">−</button>
+          <output class="round-setting__value" aria-live="polite">{{ roundDurationMinutes }} min</output>
+          <button type="button" class="round-setting__step" aria-label="Augmenter la durée d’un round" (click)="increaseRoundDuration()">+</button>
+        </div>
+        <div class="round-setting__choices" aria-label="Raccourcis de durée d’un round">
+          @for (choice of roundDurationChoices; track choice) {
+            <button type="button" class="round-setting__choice" [attr.aria-label]="choice + ' minutes'" [attr.aria-pressed]="roundDurationMinutes === choice" (click)="selectRoundDuration(choice)">{{ choice }}</button>
+          }
+        </div>
+      </section>
+
+      <section class="round-setting" aria-labelledby="rest-duration-title">
+        <h2 id="rest-duration-title">Pause entre les rounds</h2>
+        <div class="round-setting__value-row">
+          <button type="button" class="round-setting__step" aria-label="Diminuer la durée de pause" [disabled]="restDurationSeconds <= 0" (click)="decreaseRestDuration()">−</button>
+          <output class="round-setting__value" aria-live="polite">{{ formatRestDuration(restDurationSeconds) }}</output>
+          <button type="button" class="round-setting__step" aria-label="Augmenter la durée de pause" (click)="increaseRestDuration()">+</button>
+        </div>
+        <div class="round-setting__choices" aria-label="Raccourcis de durée de pause">
+          @for (choice of restDurationChoices; track choice) {
+            <button type="button" class="round-setting__choice" [attr.aria-label]="choice === 0 ? 'Aucune pause' : (choice === 30 ? '30 s' : choice === 60 ? '1 minute de pause' : choice === 90 ? '1 minute 30 de pause' : '2 minutes de pause')" [attr.aria-pressed]="restDurationSeconds === choice" (click)="selectRestDuration(choice)">
+              {{ choice === 0 ? '0 s' : choice < 60 ? choice + ' s' : choice === 60 ? '1 min' : choice === 90 ? '1 min 30' : '2 min' }}
+            </button>
+          }
+        </div>
+      </section>
+    </div>
+
+    <section class="rounds-summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Récapitulatif</h2>
+      <div class="rounds-summary__totals">
+        <p><span>Durée des combats</span><strong>{{ formatDuration(totalCombatDurationSeconds) }}</strong></p>
+        <p><span>Durée des pauses</span><strong>{{ formatDuration(totalRestDurationSeconds) }}</strong></p>
+        <p class="rounds-summary__estimate"><span>Durée totale estimée</span><strong>{{ formatDuration(totalDurationSeconds) }}</strong></p>
+      </div>
+      <div class="rounds-timeline" role="img" aria-label="Alternance des rounds et des pauses">
+        @for (segment of timelineSegments; track $index) {
+          <span [attr.data-segment]="segment.kind" [class.rounds-timeline__round]="segment.kind === 'round'" [class.rounds-timeline__rest]="segment.kind === 'rest'" [style.flex-grow]="segment.duration"></span>
+        }
+      </div>
+      <div class="rounds-timeline__legend" aria-hidden="true"><span>Round</span><span>Pause</span></div>
+    </section>
+
+    <div class="rounds-page__actions">
+      <ion-button class="rounds-page__continue" size="large" expand="block" (click)="continue()">
+        Continuer
+      </ion-button>
+    </div>
+  </main>
+</ion-content>
