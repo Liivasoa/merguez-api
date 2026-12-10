@@ -1,16 +1,36 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
 import { provideRouter } from '@angular/router';
+import { NavController } from '@ionic/angular';
+import { vi } from 'vitest';
 
 import { RoundsConfigurationPage } from './rounds-configuration.page';
 
 describe('RoundsConfigurationPage', () => {
   let fixture: ComponentFixture<RoundsConfigurationPage>;
+  let router: { navigate: ReturnType<typeof vi.fn> };
+  let queryParams: Record<string, string>;
 
   beforeEach(async () => {
+    router = { navigate: vi.fn().mockResolvedValue(true) };
+    queryParams = {};
     await TestBed.configureTestingModule({
       imports: [RoundsConfigurationPage],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: NavController, useValue: { navigateBack: vi.fn() } },
+        { provide: Router, useValue: router },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: { get: (name: string) => ({ groupId: 'group-1', sessionId: 'session-1' })[name] ?? null },
+              queryParamMap: { get: (name: string) => queryParams[name] ?? null },
+            },
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RoundsConfigurationPage);
@@ -96,5 +116,25 @@ describe('RoundsConfigurationPage', () => {
     expect(pageText).toContain('Durée totale estimée');
     expect(pageText).toContain('6 min');
     expect(fixture.nativeElement.querySelectorAll('[data-segment="rest"]')).toHaveLength(0);
+  });
+
+  it('restores a selected configuration from navigation and carries it forward with Continue', () => {
+    queryParams = { roundCount: '8', roundDurationMinutes: '5', restDurationSeconds: '90' };
+    fixture = TestBed.createComponent(RoundsConfigurationPage);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('8 rounds');
+    expect(fixture.nativeElement.textContent).toContain('5 min');
+    expect(fixture.nativeElement.textContent).toContain('01:30');
+
+    const continueButton = [...fixture.nativeElement.querySelectorAll('ion-button')]
+      .find((button: HTMLElement) => button.textContent?.includes('Continuer')) as HTMLElement | undefined;
+    expect(continueButton).toBeDefined();
+    continueButton?.click();
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      ['/groups', 'group-1', 'sessions', 'session-1', 'ready'],
+      { queryParams: { roundCount: 8, roundDurationMinutes: 5, restDurationSeconds: 90 } },
+    );
   });
 });
