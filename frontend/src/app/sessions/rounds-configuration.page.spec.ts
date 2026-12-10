@@ -50,6 +50,8 @@ describe('RoundsConfigurationPage', () => {
   it('shows the default values, quick choices and estimated session duration', () => {
     const pageText = fixture.nativeElement.textContent as string;
 
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Démarrer une séance');
+    expect(pageText).not.toContain('Nouvelle session');
     expect(pageText).toContain('5 rounds');
     expect(pageText).toContain('6 min');
     expect(pageText).toContain('01:00');
