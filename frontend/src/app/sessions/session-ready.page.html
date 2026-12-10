@@ -1,0 +1,28 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="configurationUrl" text="Configuration"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Session</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="session-ready-page">
+    <header class="session-ready-page__heading">
+      <p class="session-ready-page__eyebrow">Configuration validée</p>
+      <h1>Votre session est prête</h1>
+      <p>Les paramètres seront utilisés à l’étape de lancement.</p>
+    </header>
+
+    <section class="session-ready-summary" aria-labelledby="session-ready-title">
+      <h2 id="session-ready-title">Récapitulatif des rounds</h2>
+      <dl>
+        <div><dt>Rounds</dt><dd>{{ roundCount }}</dd></div>
+        <div><dt>Durée d’un round</dt><dd>{{ roundDurationMinutes }} min</dd></div>
+        <div><dt>Pause entre les rounds</dt><dd>{{ formatRestDuration(restDurationSeconds) }}</dd></div>
+        <div><dt>Durée totale estimée</dt><dd>{{ totalDurationMinutes }} min</dd></div>
+      </dl>
+    </section>
+  </main>
+</ion-content>

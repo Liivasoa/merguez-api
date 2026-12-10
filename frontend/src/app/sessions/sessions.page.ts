@@ -124,4 +124,11 @@ export class SessionsPage {
       queryParams: { groupName: this.groupName },
     });
   }
+
+  startSession(sessionId: string): void {
+    void this.router.navigate(
+      ['/groups', this.groupId, 'sessions', sessionId, 'start'],
+      { queryParams: { groupName: this.groupName } },
+    );
+  }
 }

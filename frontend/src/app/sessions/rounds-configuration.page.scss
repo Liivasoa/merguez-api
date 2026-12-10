@@ -180,6 +180,21 @@ ion-header ion-toolbar {
   font-size: 0.75rem;
 }
 
+.rounds-page__actions {
+  display: flex;
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.rounds-page__continue {
+  width: 100%;
+  margin-inline: 0;
+  --background: #000;
+  --background-hover: #222;
+  --background-focused: #222;
+  --color: #fff;
+}
+
 @media (min-width: 40rem) {
   .rounds-settings {
     grid-template-columns: repeat(2, minmax(0, 1fr));

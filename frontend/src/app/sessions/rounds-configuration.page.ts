@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import type { OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonBackButton,
   IonButtons,
+  IonButton,
   IonContent,
   IonHeader,
   IonTitle,
@@ -14,10 +17,15 @@ type TimelineSegment = { kind: 'round' | 'rest'; duration: number };
   selector: 'app-rounds-configuration',
   templateUrl: './rounds-configuration.page.html',
   styleUrl: './rounds-configuration.page.scss',
-  imports: [IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar],
+  imports: [IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RoundsConfigurationPage {
+export class RoundsConfigurationPage implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  readonly groupId = this.route.snapshot.paramMap.get('groupId') ?? '';
+  readonly sessionId = this.route.snapshot.paramMap.get('sessionId') ?? '';
   roundCount = 5;
   roundDurationMinutes = 6;
   restDurationSeconds = 60;
@@ -25,6 +33,36 @@ export class RoundsConfigurationPage {
   readonly roundCountChoices = [1, 3, 5, 8, 10];
   readonly roundDurationChoices = [3, 5, 6, 10];
   readonly restDurationChoices = [0, 30, 60, 90, 120];
+
+  ngOnInit(): void {
+    const queryParams = this.route.snapshot.queryParamMap;
+    this.roundCount = this.readPositiveInteger(queryParams.get('roundCount'), this.roundCount);
+    this.roundDurationMinutes = this.readPositiveInteger(
+      queryParams.get('roundDurationMinutes'),
+      this.roundDurationMinutes,
+    );
+    this.restDurationSeconds = this.readRestDuration(
+      queryParams.get('restDurationSeconds'),
+      this.restDurationSeconds,
+    );
+  }
+
+  get sessionsUrl(): string {
+    return `/groups/${encodeURIComponent(this.groupId)}/sessions`;
+  }
+
+  continue(): void {
+    void this.router.navigate(
+      ['/groups', this.groupId, 'sessions', this.sessionId, 'ready'],
+      {
+        queryParams: {
+          roundCount: this.roundCount,
+          roundDurationMinutes: this.roundDurationMinutes,
+          restDurationSeconds: this.restDurationSeconds,
+        },
+      },
+    );
+  }
 
   get totalCombatDurationSeconds(): number {
     return this.roundCount * this.roundDurationMinutes * 60;
@@ -99,5 +137,23 @@ export class RoundsConfigurationPage {
       return `${minutes} min`;
     }
     return `${minutes} min ${remainingSeconds} s`;
+  }
+
+  private readPositiveInteger(value: string | null, fallback: number): number {
+    if (value === null) {
+      return fallback;
+    }
+    const parsedValue = Number(value);
+    return Number.isInteger(parsedValue) && parsedValue >= 1 ? parsedValue : fallback;
+  }
+
+  private readRestDuration(value: string | null, fallback: number): number {
+    if (value === null) {
+      return fallback;
+    }
+    const parsedValue = Number(value);
+    return Number.isInteger(parsedValue) && parsedValue >= 0
+      ? Math.floor(parsedValue / 15) * 15
+      : fallback;
   }
 }

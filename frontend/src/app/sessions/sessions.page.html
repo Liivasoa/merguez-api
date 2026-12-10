@@ -24,17 +24,19 @@
     } @else {
     <section class="sessions-grid" aria-label="Séances programmées">
       @for (session of sessions; track session.id; let index = $index) {
-      <article
+      <button
+        type="button"
         class="session-card"
         [class]="'session-card session-card--' + (index % 6)"
         [attr.aria-label]="session.name + ', ' + dayLabel(session.day) + ' à ' + formatStartTime(session.startTime)"
+        (click)="startSession(session.id)"
       >
         <span class="session-card__day" aria-hidden="true">{{ dayAbbreviation(session.day) }}</span>
         <span class="session-card__name">{{ session.name }}</span>
         <time class="session-card__time" [attr.datetime]="session.startTime">
           {{ formatStartTime(session.startTime) }}
         </time>
-      </article>
+      </button>
       }
       <button
         class="session-card session-card--create"

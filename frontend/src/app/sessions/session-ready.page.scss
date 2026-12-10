@@ -1,0 +1,73 @@
+ion-header ion-toolbar {
+  --background: var(--ion-background-color);
+  --color: var(--ion-text-color);
+  --border-color: var(--ion-color-step-150);
+}
+
+.session-ready-page {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 6vw, 3.5rem) clamp(1rem, 5vw, 2.5rem);
+}
+
+.session-ready-page__heading {
+  margin-bottom: 2rem;
+}
+
+.session-ready-page__eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--ion-color-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.session-ready-page__heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.session-ready-page__heading > p:last-child {
+  margin: 0.75rem 0 0;
+  color: var(--ion-color-medium-shade);
+  line-height: 1.5;
+}
+
+.session-ready-summary {
+  padding: 1rem;
+  border: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.12));
+  border-radius: 1rem;
+  background: var(--ion-background-color, #fff);
+}
+
+.session-ready-summary h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.session-ready-summary dl {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.session-ready-summary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.session-ready-summary dt {
+  color: var(--ion-color-medium-shade);
+}
+
+.session-ready-summary dd {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-weight: 650;
+  text-align: end;
+}

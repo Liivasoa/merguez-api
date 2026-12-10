@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home" text="Retour"></ion-back-button>
+      <ion-back-button [defaultHref]="sessionsUrl" text="Séances"></ion-back-button>
     </ion-buttons>
     <ion-title>Configuration</ion-title>
   </ion-toolbar>
@@ -75,5 +75,11 @@
       </div>
       <div class="rounds-timeline__legend" aria-hidden="true"><span>Round</span><span>Pause</span></div>
     </section>
+
+    <div class="rounds-page__actions">
+      <ion-button class="rounds-page__continue" size="large" expand="block" (click)="continue()">
+        Continuer
+      </ion-button>
+    </div>
   </main>
 </ion-content>
