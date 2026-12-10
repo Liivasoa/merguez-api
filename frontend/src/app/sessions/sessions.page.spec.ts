@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 
 import type { GroupSession } from '../groups/group-session.model';
 import { GroupSessionsApiService } from '../groups/group-sessions-api.service';
+
 import { SessionsPage } from './sessions.page';
 
 describe('SessionsPage', () => {

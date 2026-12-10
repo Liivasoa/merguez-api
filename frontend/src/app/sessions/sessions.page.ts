@@ -16,6 +16,7 @@ import { finalize } from 'rxjs';
 
 import type { GroupSession, SessionDay } from '../groups/group-session.model';
 import { GroupSessionsApiService } from '../groups/group-sessions-api.service';
+
 import { SessionNotificationsService } from './session-notifications.service';
 
 @Component({
