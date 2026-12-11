@@ -34,6 +34,7 @@ export class RoundsConfigurationPage implements OnInit {
   readonly roundCountChoices = [1, 3, 5, 8, 10];
   readonly roundDurationChoices = [3, 5, 6, 10];
   readonly restDurationChoices = [0, 30, 60, 90, 120];
+  private participantIds: string[] = [];
 
   ngOnInit(): void {
     const queryParams = this.route.snapshot.queryParamMap;
@@ -49,6 +50,7 @@ export class RoundsConfigurationPage implements OnInit {
       queryParams.get('restDurationSeconds'),
       this.restDurationSeconds,
     );
+    this.participantIds = queryParams.getAll('participantIds');
   }
 
   get sessionsUrl(): string {
@@ -57,12 +59,13 @@ export class RoundsConfigurationPage implements OnInit {
 
   continue(): void {
     void this.router.navigate(
-      ['/groups', this.groupId, 'sessions', this.sessionId, 'ready'],
+      ['/groups', this.groupId, 'sessions', this.sessionId, 'participants'],
       {
         queryParams: {
           roundCount: this.roundCount,
           roundDurationMinutes: this.roundDurationMinutes,
           restDurationSeconds: this.restDurationSeconds,
+          participantIds: this.participantIds,
         },
       },
     );

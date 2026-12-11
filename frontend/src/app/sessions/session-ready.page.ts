@@ -18,6 +18,7 @@ export class SessionReadyPage implements OnInit {
   roundCount = 5;
   roundDurationMinutes = 6;
   restDurationSeconds = 60;
+  participantIds: string[] = [];
 
   ngOnInit(): void {
     const queryParams = this.route.snapshot.queryParamMap;
@@ -32,30 +33,19 @@ export class SessionReadyPage implements OnInit {
       0,
       this.restDurationSeconds,
     );
+    this.participantIds = queryParams.getAll('participantIds');
   }
 
-  get configurationUrl(): string {
+  get participantsUrl(): string {
     const query = new URLSearchParams({
       roundCount: String(this.roundCount),
       roundDurationMinutes: String(this.roundDurationMinutes),
       restDurationSeconds: String(this.restDurationSeconds),
     });
-    return `/groups/${encodeURIComponent(this.groupId)}/sessions/${encodeURIComponent(this.sessionId)}/start?${query.toString()}`;
-  }
-
-  get totalDuration(): string {
-    const totalSeconds =
-      this.roundCount * this.roundDurationMinutes * 60 +
-      (this.roundCount - 1) * this.restDurationSeconds;
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} s`;
-  }
-
-  formatRestDuration(seconds: number): string {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    for (const participantId of this.participantIds) {
+      query.append('participantIds', participantId);
+    }
+    return `/groups/${encodeURIComponent(this.groupId)}/sessions/${encodeURIComponent(this.sessionId)}/participants?${query.toString()}`;
   }
 
   private readInteger(value: string | null, minimum: number, fallback: number): number {

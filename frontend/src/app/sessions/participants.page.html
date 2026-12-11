@@ -1,7 +1,10 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button [defaultHref]="sessionsUrl" text="Séances"></ion-back-button>
+      <ion-button fill="clear" aria-label="Retour à la configuration" (click)="backToConfiguration()">
+        <ion-icon slot="start" name="arrow-back-outline" aria-hidden="true"></ion-icon>
+        Configuration
+      </ion-button>
     </ion-buttons>
     <ion-title>Participants</ion-title>
   </ion-toolbar>
@@ -94,7 +97,7 @@
       </section>
 
       <div class="participants-page__actions">
-        <ion-button class="participants-page__continue" size="large" expand="block" [disabled]="!canContinue">
+        <ion-button class="participants-page__continue" size="large" expand="block" [disabled]="!canContinue" (click)="continue()">
           Continuer
         </ion-button>
       </div>

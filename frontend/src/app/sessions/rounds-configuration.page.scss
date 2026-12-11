@@ -27,6 +27,13 @@ ion-header ion-toolbar {
   line-height: 1.5;
 }
 
+.rounds-page__step {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.875rem;
+}
+
 .rounds-settings {
   display: grid;
   gap: 1.25rem;

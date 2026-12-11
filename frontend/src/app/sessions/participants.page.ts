@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import type { OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
-  IonBackButton,
   IonButtons,
   IonContent,
   IonHeader,
@@ -13,7 +12,7 @@ import {
 } from '@ionic/angular';
 import type { Subscription } from 'rxjs';
 import { addIcons } from 'ionicons';
-import { addOutline, closeOutline } from 'ionicons/icons';
+import { addOutline, arrowBackOutline, closeOutline } from 'ionicons/icons';
 
 import type { GroupMember } from '../groups/groups-api.service';
 import { GroupsApiService } from '../groups/groups-api.service';
@@ -22,26 +21,35 @@ import { GroupsApiService } from '../groups/groups-api.service';
   selector: 'app-participants',
   templateUrl: './participants.page.html',
   styleUrl: './participants.page.scss',
-  imports: [IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar],
+  imports: [IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ParticipantsPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly groupsApi = inject(GroupsApiService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private membersSubscription?: Subscription;
 
   readonly groupId = this.route.snapshot.paramMap.get('groupId') ?? '';
+  readonly sessionId = this.route.snapshot.paramMap.get('sessionId') ?? '';
   members: GroupMember[] = [];
   selectedMemberIds = new Set<string>();
   isLoading = true;
   hasError = false;
+  roundCount = 5;
+  roundDurationMinutes = 6;
+  restDurationSeconds = 60;
 
   constructor() {
-    addIcons({ addOutline, closeOutline });
+    addIcons({ addOutline, arrowBackOutline, closeOutline });
   }
 
   ngOnInit(): void {
+    const queryParams = this.route.snapshot.queryParamMap;
+    this.roundCount = Math.min(100, this.readPositiveInteger(queryParams.get('roundCount'), 5));
+    this.roundDurationMinutes = this.readPositiveInteger(queryParams.get('roundDurationMinutes'), 6);
+    this.restDurationSeconds = this.readRestDuration(queryParams.get('restDurationSeconds'), 60);
     this.loadMembers();
   }
 
@@ -49,8 +57,21 @@ export class ParticipantsPage implements OnInit, OnDestroy {
     this.membersSubscription?.unsubscribe();
   }
 
-  get sessionsUrl(): string {
-    return `/groups/${encodeURIComponent(this.groupId)}/sessions`;
+  backToConfiguration(): void {
+    void this.router.navigate(
+      ['/groups', this.groupId, 'sessions', this.sessionId, 'start'],
+      { queryParams: this.navigationQueryParams },
+    );
+  }
+
+  continue(): void {
+    if (!this.canContinue) {
+      return;
+    }
+    void this.router.navigate(
+      ['/groups', this.groupId, 'sessions', this.sessionId, 'ready'],
+      { queryParams: this.navigationQueryParams },
+    );
   }
 
   get availableMembers(): GroupMember[] {
@@ -120,6 +141,15 @@ export class ParticipantsPage implements OnInit, OnDestroy {
     this.membersSubscription = this.groupsApi.getGroup(this.groupId).subscribe({
       next: (group) => {
         this.members = group.members;
+        const requestedIds = new Set([
+          ...this.route.snapshot.queryParamMap.getAll('participantIds'),
+          ...this.selectedMemberIds,
+        ]);
+        this.selectedMemberIds = new Set(
+          group.members
+            .filter((member) => requestedIds.has(member.userId))
+            .map((member) => member.userId),
+        );
         this.isLoading = false;
         this.changeDetector.markForCheck();
       },
@@ -129,5 +159,37 @@ export class ParticipantsPage implements OnInit, OnDestroy {
         this.changeDetector.markForCheck();
       },
     });
+  }
+
+  private get navigationQueryParams(): {
+    roundCount: number;
+    roundDurationMinutes: number;
+    restDurationSeconds: number;
+    participantIds: string[];
+  } {
+    return {
+      roundCount: this.roundCount,
+      roundDurationMinutes: this.roundDurationMinutes,
+      restDurationSeconds: this.restDurationSeconds,
+      participantIds: this.selectedMembers.map((member) => member.userId),
+    };
+  }
+
+  private readPositiveInteger(value: string | null, fallback: number): number {
+    if (value === null) {
+      return fallback;
+    }
+    const parsedValue = Number(value);
+    return Number.isInteger(parsedValue) && parsedValue >= 1 ? parsedValue : fallback;
+  }
+
+  private readRestDuration(value: string | null, fallback: number): number {
+    if (value === null) {
+      return fallback;
+    }
+    const parsedValue = Number(value);
+    return Number.isInteger(parsedValue) && parsedValue >= 0
+      ? Math.floor(parsedValue / 15) * 15
+      : fallback;
   }
 }
