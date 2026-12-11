@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="sessionsUrl" text="Séances"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Participants</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="participants-page">
+    <header class="participants-page__heading">
+      <h1>Participants</h1>
+      <p>Qui participe à la session aujourd'hui ?</p>
+      <span class="participants-page__step">2 sur 3</span>
+    </header>
+
+    @if (isLoading) {
+      <p class="participants-page__status" role="status">Chargement des membres du groupe...</p>
+    } @else if (hasError) {
+      <div class="participants-page__error" role="alert">
+        <p>Impossible de charger les membres. Veuillez réessayer.</p>
+        <button type="button" class="participants-page__retry" aria-label="Réessayer" (click)="retryLoading()">
+          Réessayer
+        </button>
+      </div>
+    } @else if (members.length === 0) {
+      <p class="participants-page__empty">Aucun membre dans ce groupe.</p>
+    } @else {
+      <section class="participants-page__section" aria-labelledby="available-heading">
+        <div class="participants-page__section-heading">
+          <h2 id="available-heading">Membres du groupe <span>({{ availableMembers.length }})</span></h2>
+        </div>
+        <div class="participants-page__chips" aria-label="Membres disponibles">
+          @for (member of availableMembers; track member.userId) {
+            <span class="participants-page__chip">
+              <span class="participants-page__avatar" aria-hidden="true">{{ memberInitials(member.userId) }}</span>
+              <span class="participants-page__member-id">{{ member.userId }}</span>
+            </span>
+          }
+        </div>
+      </section>
+    }
+  </main>
+</ion-content>
