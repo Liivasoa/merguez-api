@@ -39,7 +39,9 @@ describe('ParticipantsPage member loading', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              paramMap: { get: (name: string) => name === 'groupId' ? 'group-1' : name === 'sessionId' ? 'session-1' : null },
+              paramMap: {
+                get: (name: string) => (name === 'groupId' ? 'group-1' : name === 'sessionId' ? 'session-1' : null),
+              },
               queryParamMap: {
                 get: (name: string) => queryParams[name] ?? null,
                 getAll: (name: string) => queryValues[name] ?? [],
@@ -124,7 +126,9 @@ describe('ParticipantsPage member loading', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Membres disponibles (2)');
     expect(fixture.nativeElement.textContent).toContain('Participants présents (1)');
-    expect(fixture.nativeElement.querySelector('button[aria-label="Retirer aa11bb22-0000-0000-0000-000000000001"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('button[aria-label="Retirer aa11bb22-0000-0000-0000-000000000001"]'),
+    ).not.toBeNull();
 
     const removeMember = fixture.nativeElement.querySelector(
       'button[aria-label="Retirer aa11bb22-0000-0000-0000-000000000001"]',
@@ -165,7 +169,9 @@ describe('ParticipantsPage member loading', () => {
       expect((fixture.nativeElement.textContent as string).split(userId)).toHaveLength(2);
     }
 
-    const removeAll = fixture.nativeElement.querySelector('button[aria-label="Tout retirer"]') as HTMLButtonElement | null;
+    const removeAll = fixture.nativeElement.querySelector(
+      'button[aria-label="Tout retirer"]',
+    ) as HTMLButtonElement | null;
     expect(removeAll).not.toBeNull();
     removeAll?.click();
     fixture.detectChanges();
@@ -188,8 +194,8 @@ describe('ParticipantsPage member loading', () => {
     });
     fixture.detectChanges();
 
-    const continueButton = [...fixture.nativeElement.querySelectorAll('ion-button')].find(
-      (button: HTMLElement) => button.textContent?.includes('Continuer'),
+    const continueButton = [...fixture.nativeElement.querySelectorAll('ion-button')].find((button: HTMLElement) =>
+      button.textContent?.includes('Continuer'),
     ) as (HTMLElement & { disabled: boolean }) | undefined;
     expect(continueButton?.disabled).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Participants sélectionnés : 0');
@@ -249,32 +255,26 @@ describe('ParticipantsPage member loading', () => {
     expect(backButton).not.toBeNull();
     backButton?.click();
     fixture.detectChanges();
-    expect(router.navigate).toHaveBeenCalledWith(
-      ['/groups', 'group-1', 'sessions', 'session-1', 'start'],
-      {
-        queryParams: {
-          roundCount: 8,
-          roundDurationMinutes: 5,
-          restDurationSeconds: 90,
-          participantIds: ['user-1', 'user-2'],
-        },
+    expect(router.navigate).toHaveBeenCalledWith(['/groups', 'group-1', 'sessions', 'session-1', 'start'], {
+      queryParams: {
+        roundCount: 8,
+        roundDurationMinutes: 5,
+        restDurationSeconds: 90,
+        participantIds: ['user-1', 'user-2'],
       },
-    );
+    });
 
-    const continueButton = [...fixture.nativeElement.querySelectorAll('ion-button')].find(
-      (button: HTMLElement) => button.textContent?.includes('Continuer'),
+    const continueButton = [...fixture.nativeElement.querySelectorAll('ion-button')].find((button: HTMLElement) =>
+      button.textContent?.includes('Continuer'),
     ) as HTMLElement | undefined;
     continueButton?.click();
-    expect(router.navigate).toHaveBeenCalledWith(
-      ['/groups', 'group-1', 'sessions', 'session-1', 'ready'],
-      {
-        queryParams: {
-          roundCount: 8,
-          roundDurationMinutes: 5,
-          restDurationSeconds: 90,
-          participantIds: ['user-1', 'user-2'],
-        },
+    expect(router.navigate).toHaveBeenCalledWith(['/groups', 'group-1', 'sessions', 'session-1', 'ready'], {
+      queryParams: {
+        roundCount: 8,
+        roundDurationMinutes: 5,
+        restDurationSeconds: 90,
+        participantIds: ['user-1', 'user-2'],
       },
-    );
+    });
   });
 });

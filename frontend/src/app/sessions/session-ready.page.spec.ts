@@ -23,8 +23,7 @@ describe('SessionReadyPage', () => {
           useValue: {
             snapshot: {
               paramMap: {
-                get: (name: string) =>
-                  name === 'groupId' ? 'group-1' : name === 'sessionId' ? 'session-1' : null,
+                get: (name: string) => (name === 'groupId' ? 'group-1' : name === 'sessionId' ? 'session-1' : null),
               },
               queryParamMap: {
                 get: (name: string) => queryParams[name] ?? null,
@@ -44,8 +43,7 @@ describe('SessionReadyPage', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Récapitulatif des rounds');
 
     const backButton = fixture.nativeElement.querySelector('ion-back-button') as
-      | (HTMLElement & { defaultHref: string })
-      | null;
+      (HTMLElement & { defaultHref: string }) | null;
     expect(backButton?.defaultHref).toContain('/groups/group-1/sessions/session-1/participants');
     expect(backButton?.defaultHref).toContain('roundCount=8');
     expect(backButton?.defaultHref).toContain('roundDurationMinutes=5');

@@ -26,10 +26,12 @@ describe('RoundsConfigurationPage', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              paramMap: { get: (name: string) => name === 'groupId' ? 'group-1' : name === 'sessionId' ? 'session-1' : null },
+              paramMap: {
+                get: (name: string) => (name === 'groupId' ? 'group-1' : name === 'sessionId' ? 'session-1' : null),
+              },
               queryParamMap: {
                 get: (name: string) => queryParams[name] ?? null,
-                getAll: (name: string) => name === 'participantIds' ? participantIds : [],
+                getAll: (name: string) => (name === 'participantIds' ? participantIds : []),
               },
             },
           },
@@ -153,21 +155,19 @@ describe('RoundsConfigurationPage', () => {
     expect(fixture.nativeElement.textContent).toContain('5 min');
     expect(fixture.nativeElement.textContent).toContain('01:30');
 
-    const continueButton = [...fixture.nativeElement.querySelectorAll('ion-button')]
-      .find((button: HTMLElement) => button.textContent?.includes('Continuer')) as HTMLElement | undefined;
+    const continueButton = [...fixture.nativeElement.querySelectorAll('ion-button')].find((button: HTMLElement) =>
+      button.textContent?.includes('Continuer'),
+    ) as HTMLElement | undefined;
     expect(continueButton).toBeDefined();
     continueButton?.click();
 
-    expect(router.navigate).toHaveBeenCalledWith(
-      ['/groups', 'group-1', 'sessions', 'session-1', 'participants'],
-      {
-        queryParams: {
-          roundCount: 8,
-          roundDurationMinutes: 5,
-          restDurationSeconds: 90,
-          participantIds,
-        },
+    expect(router.navigate).toHaveBeenCalledWith(['/groups', 'group-1', 'sessions', 'session-1', 'participants'], {
+      queryParams: {
+        roundCount: 8,
+        roundDurationMinutes: 5,
+        restDurationSeconds: 90,
+        participantIds,
       },
-    );
+    });
   });
 });

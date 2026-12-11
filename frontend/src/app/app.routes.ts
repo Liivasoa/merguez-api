@@ -15,8 +15,7 @@ export const routes: Routes = [
   },
   {
     path: 'groups/:groupId/sessions/:sessionId/start',
-    loadComponent: () =>
-      import('./sessions/rounds-configuration.page').then((m) => m.RoundsConfigurationPage),
+    loadComponent: () => import('./sessions/rounds-configuration.page').then((m) => m.RoundsConfigurationPage),
   },
   {
     path: 'groups/:groupId/sessions/:sessionId/participants',

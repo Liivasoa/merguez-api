@@ -23,16 +23,8 @@ export class SessionReadyPage implements OnInit {
   ngOnInit(): void {
     const queryParams = this.route.snapshot.queryParamMap;
     this.roundCount = this.readInteger(queryParams.get('roundCount'), 1, this.roundCount);
-    this.roundDurationMinutes = this.readInteger(
-      queryParams.get('roundDurationMinutes'),
-      1,
-      this.roundDurationMinutes,
-    );
-    this.restDurationSeconds = this.readInteger(
-      queryParams.get('restDurationSeconds'),
-      0,
-      this.restDurationSeconds,
-    );
+    this.roundDurationMinutes = this.readInteger(queryParams.get('roundDurationMinutes'), 1, this.roundDurationMinutes);
+    this.restDurationSeconds = this.readInteger(queryParams.get('restDurationSeconds'), 0, this.restDurationSeconds);
     this.participantIds = queryParams.getAll('participantIds');
   }
 

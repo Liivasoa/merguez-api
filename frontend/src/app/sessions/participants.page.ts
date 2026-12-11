@@ -1,15 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import type { OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonButton,
-  IonIcon,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonButtons, IonContent, IonHeader, IonButton, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addOutline, arrowBackOutline, closeOutline } from 'ionicons/icons';
 import type { Subscription } from 'rxjs';
@@ -58,20 +50,18 @@ export class ParticipantsPage implements OnInit, OnDestroy {
   }
 
   backToConfiguration(): void {
-    void this.router.navigate(
-      ['/groups', this.groupId, 'sessions', this.sessionId, 'start'],
-      { queryParams: this.navigationQueryParams },
-    );
+    void this.router.navigate(['/groups', this.groupId, 'sessions', this.sessionId, 'start'], {
+      queryParams: this.navigationQueryParams,
+    });
   }
 
   continue(): void {
     if (!this.canContinue) {
       return;
     }
-    void this.router.navigate(
-      ['/groups', this.groupId, 'sessions', this.sessionId, 'ready'],
-      { queryParams: this.navigationQueryParams },
-    );
+    void this.router.navigate(['/groups', this.groupId, 'sessions', this.sessionId, 'ready'], {
+      queryParams: this.navigationQueryParams,
+    });
   }
 
   get availableMembers(): GroupMember[] {
@@ -146,9 +136,7 @@ export class ParticipantsPage implements OnInit, OnDestroy {
           ...this.selectedMemberIds,
         ]);
         this.selectedMemberIds = new Set(
-          group.members
-            .filter((member) => requestedIds.has(member.userId))
-            .map((member) => member.userId),
+          group.members.filter((member) => requestedIds.has(member.userId)).map((member) => member.userId),
         );
         this.isLoading = false;
         this.changeDetector.markForCheck();
@@ -188,8 +176,6 @@ export class ParticipantsPage implements OnInit, OnDestroy {
       return fallback;
     }
     const parsedValue = Number(value);
-    return Number.isInteger(parsedValue) && parsedValue >= 0
-      ? Math.floor(parsedValue / 15) * 15
-      : fallback;
+    return Number.isInteger(parsedValue) && parsedValue >= 0 ? Math.floor(parsedValue / 15) * 15 : fallback;
   }
 }

@@ -48,8 +48,6 @@ export class GroupsApiService {
   }
 
   getGroup(groupId: string): Observable<GroupDetails> {
-    return this.http.get<GroupDetails>(
-      `${environment.apiBaseUrl}/api/v1/groups/${encodeURIComponent(groupId)}`,
-    );
+    return this.http.get<GroupDetails>(`${environment.apiBaseUrl}/api/v1/groups/${encodeURIComponent(groupId)}`);
   }
 }
