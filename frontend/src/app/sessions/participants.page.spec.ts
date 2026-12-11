@@ -1,6 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { NavController } from '@ionic/angular';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
@@ -17,14 +17,21 @@ describe('ParticipantsPage member loading', () => {
     members: { userId: string; role: string }[];
   }>;
   let groupsApi: { getGroup: ReturnType<typeof vi.fn> };
+  let router: { navigate: ReturnType<typeof vi.fn> };
+  let queryParams: Record<string, string>;
+  let queryValues: Record<string, string[]>;
 
   beforeEach(async () => {
     membersResponse = new Subject();
     groupsApi = { getGroup: vi.fn(() => membersResponse.asObservable()) };
+    router = { navigate: vi.fn().mockResolvedValue(true) };
+    queryParams = {};
+    queryValues = {};
     await TestBed.configureTestingModule({
       imports: [ParticipantsPage],
       providers: [
         provideRouter([]),
+        { provide: Router, useValue: router },
         { provide: NavController, useValue: { navigateBack: vi.fn() } },
         { provide: GroupsApiService, useValue: groupsApi },
         {
@@ -32,7 +39,10 @@ describe('ParticipantsPage member loading', () => {
           useValue: {
             snapshot: {
               paramMap: { get: (name: string) => name === 'groupId' ? 'group-1' : name === 'sessionId' ? 'session-1' : null },
-              queryParamMap: { get: () => null, getAll: () => [] },
+              queryParamMap: {
+                get: (name: string) => queryParams[name] ?? null,
+                getAll: (name: string) => queryValues[name] ?? [],
+              },
             },
           },
         },
@@ -177,7 +187,9 @@ describe('ParticipantsPage member loading', () => {
     });
     fixture.detectChanges();
 
-    const continueButton = fixture.nativeElement.querySelector('ion-button') as (HTMLElement & { disabled: boolean }) | null;
+    const continueButton = [...fixture.nativeElement.querySelectorAll('ion-button')].find(
+      (button: HTMLElement) => button.textContent?.includes('Continuer'),
+    ) as (HTMLElement & { disabled: boolean }) | undefined;
     expect(continueButton?.disabled).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Participants sélectionnés : 0');
     expect(fixture.nativeElement.textContent).toContain('Combats simultanés maximum : 0');
@@ -207,5 +219,61 @@ describe('ParticipantsPage member loading', () => {
     expect(fixture.nativeElement.textContent).toContain('Participants sélectionnés : 3');
     expect(fixture.nativeElement.textContent).toContain('Combats simultanés maximum : 1');
     expect(fixture.nativeElement.textContent).toContain('restera sans adversaire');
+  });
+
+  it('restores valid selected IDs, preserves rounds on back, and sends IDs and rounds to suggestions', () => {
+    queryParams = { roundCount: '8', roundDurationMinutes: '5', restDurationSeconds: '90' };
+    queryValues = { participantIds: ['user-1', 'user-2', 'outside-group'] };
+    fixture = TestBed.createComponent(ParticipantsPage);
+    fixture.detectChanges();
+    membersResponse.next({
+      id: 'group-1',
+      name: 'Groupe de test',
+      description: null,
+      members: [
+        { userId: 'user-1', role: 'MEMBER' },
+        { userId: 'user-2', role: 'ADMIN' },
+        { userId: 'user-3', role: 'MEMBER' },
+      ],
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Participants présents (2)');
+    expect(fixture.nativeElement.querySelector('button[aria-label="Retirer user-1"]')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('outside-group');
+
+    const backButton = fixture.nativeElement.querySelector(
+      'ion-button[aria-label="Retour à la configuration"]',
+    ) as HTMLElement | null;
+    expect(backButton).not.toBeNull();
+    backButton?.click();
+    fixture.detectChanges();
+    expect(router.navigate).toHaveBeenCalledWith(
+      ['/groups', 'group-1', 'sessions', 'session-1', 'start'],
+      {
+        queryParams: {
+          roundCount: 8,
+          roundDurationMinutes: 5,
+          restDurationSeconds: 90,
+          participantIds: ['user-1', 'user-2'],
+        },
+      },
+    );
+
+    const continueButton = [...fixture.nativeElement.querySelectorAll('ion-button')].find(
+      (button: HTMLElement) => button.textContent?.includes('Continuer'),
+    ) as HTMLElement | undefined;
+    continueButton?.click();
+    expect(router.navigate).toHaveBeenCalledWith(
+      ['/groups', 'group-1', 'sessions', 'session-1', 'ready'],
+      {
+        queryParams: {
+          roundCount: 8,
+          roundDurationMinutes: 5,
+          restDurationSeconds: 90,
+          participantIds: ['user-1', 'user-2'],
+        },
+      },
+    );
   });
 });

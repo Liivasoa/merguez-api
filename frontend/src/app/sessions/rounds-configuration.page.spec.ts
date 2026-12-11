@@ -10,10 +10,12 @@ describe('RoundsConfigurationPage', () => {
   let fixture: ComponentFixture<RoundsConfigurationPage>;
   let router: { navigate: ReturnType<typeof vi.fn> };
   let queryParams: Record<string, string>;
+  let participantIds: string[];
 
   beforeEach(async () => {
     router = { navigate: vi.fn().mockResolvedValue(true) };
     queryParams = {};
+    participantIds = [];
     await TestBed.configureTestingModule({
       imports: [RoundsConfigurationPage],
       providers: [
@@ -25,7 +27,10 @@ describe('RoundsConfigurationPage', () => {
           useValue: {
             snapshot: {
               paramMap: { get: (name: string) => name === 'groupId' ? 'group-1' : name === 'sessionId' ? 'session-1' : null },
-              queryParamMap: { get: (name: string) => queryParams[name] ?? null },
+              queryParamMap: {
+                get: (name: string) => queryParams[name] ?? null,
+                getAll: (name: string) => name === 'participantIds' ? participantIds : [],
+              },
             },
           },
         },
@@ -61,6 +66,7 @@ describe('RoundsConfigurationPage', () => {
     expect(pageText).toContain('30 min');
     expect(pageText).toContain('4 min');
     expect(pageText).toContain('34 min');
+    expect(pageText).toContain('1 sur 3');
 
     expect(button('3 rounds')?.getAttribute('aria-pressed')).toBe('false');
     expect(button('5 rounds')?.getAttribute('aria-pressed')).toBe('true');
@@ -137,8 +143,9 @@ describe('RoundsConfigurationPage', () => {
     expect(fixture.componentInstance.roundCount).toBe(100);
   });
 
-  it('restores a selected configuration from navigation and carries it forward with Continue', () => {
+  it('restores rounds and carries them and the participant selection to the participants step', () => {
     queryParams = { roundCount: '8', roundDurationMinutes: '5', restDurationSeconds: '90' };
+    participantIds = ['user-1', 'user-2'];
     fixture = TestBed.createComponent(RoundsConfigurationPage);
     fixture.detectChanges();
 
@@ -152,8 +159,15 @@ describe('RoundsConfigurationPage', () => {
     continueButton?.click();
 
     expect(router.navigate).toHaveBeenCalledWith(
-      ['/groups', 'group-1', 'sessions', 'session-1', 'ready'],
-      { queryParams: { roundCount: 8, roundDurationMinutes: 5, restDurationSeconds: 90 } },
+      ['/groups', 'group-1', 'sessions', 'session-1', 'participants'],
+      {
+        queryParams: {
+          roundCount: 8,
+          roundDurationMinutes: 5,
+          restDurationSeconds: 90,
+          participantIds,
+        },
+      },
     );
   });
 });
