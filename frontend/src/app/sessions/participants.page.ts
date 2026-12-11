@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import type { OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
   IonBackButton,
   IonButtons,
@@ -23,13 +23,11 @@ import { GroupsApiService } from '../groups/groups-api.service';
 })
 export class ParticipantsPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly groupsApi = inject(GroupsApiService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private membersSubscription?: Subscription;
 
   readonly groupId = this.route.snapshot.paramMap.get('groupId') ?? '';
-  readonly sessionId = this.route.snapshot.paramMap.get('sessionId') ?? '';
   members: GroupMember[] = [];
   isLoading = true;
   hasError = false;
