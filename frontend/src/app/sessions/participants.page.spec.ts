@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 
 import { GroupsApiService } from '../groups/groups-api.service';
+
 import { ParticipantsPage } from './participants.page';
 
 describe('ParticipantsPage member loading', () => {

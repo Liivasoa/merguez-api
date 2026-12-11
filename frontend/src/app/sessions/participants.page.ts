@@ -10,9 +10,9 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import type { Subscription } from 'rxjs';
 import { addIcons } from 'ionicons';
 import { addOutline, arrowBackOutline, closeOutline } from 'ionicons/icons';
+import type { Subscription } from 'rxjs';
 
 import type { GroupMember } from '../groups/groups-api.service';
 import { GroupsApiService } from '../groups/groups-api.service';

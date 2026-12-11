@@ -121,7 +121,8 @@ ion-header ion-toolbar {
 }
 
 .participants-page__chip:focus-visible,
-.participants-page__bulk-action:focus-visible {
+.participants-page__bulk-action:focus-visible,
+.participants-page__retry:focus-visible {
   outline: 3px solid var(--ion-color-primary);
   outline-offset: 2px;
 }
@@ -219,11 +220,6 @@ ion-header ion-toolbar {
   color: var(--ion-text-color);
   font: inherit;
   cursor: pointer;
-}
-
-.participants-page__retry:focus-visible {
-  outline: 3px solid var(--ion-color-primary);
-  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
