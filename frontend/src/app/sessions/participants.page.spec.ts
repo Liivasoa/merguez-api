@@ -89,4 +89,123 @@ describe('ParticipantsPage member loading', () => {
     expect(fixture.nativeElement.textContent).toContain('Aucun membre');
     expect(fixture.nativeElement.textContent).not.toContain('Erreur');
   });
+
+  it('moves a member between available and selected and updates both counts', () => {
+    fixture.detectChanges();
+    membersResponse.next({
+      id: 'group-1',
+      name: 'Groupe de test',
+      description: null,
+      members: [
+        { userId: 'aa11bb22-0000-0000-0000-000000000001', role: 'MEMBER' },
+        { userId: 'bb22cc33-0000-0000-0000-000000000002', role: 'MEMBER' },
+        { userId: 'cc33dd44-0000-0000-0000-000000000003', role: 'MEMBER' },
+      ],
+    });
+    fixture.detectChanges();
+
+    const addMember = fixture.nativeElement.querySelector(
+      'button[aria-label="Ajouter aa11bb22-0000-0000-0000-000000000001"]',
+    ) as HTMLButtonElement | null;
+    expect(addMember).not.toBeNull();
+    addMember?.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Membres disponibles (2)');
+    expect(fixture.nativeElement.textContent).toContain('Participants présents (1)');
+    expect(fixture.nativeElement.querySelector('button[aria-label="Retirer aa11bb22-0000-0000-0000-000000000001"]')).not.toBeNull();
+
+    const removeMember = fixture.nativeElement.querySelector(
+      'button[aria-label="Retirer aa11bb22-0000-0000-0000-000000000001"]',
+    ) as HTMLButtonElement | null;
+    removeMember?.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Membres disponibles (3)');
+    expect(fixture.nativeElement.textContent).toContain('Participants présents (0)');
+  });
+
+  it('adds and removes all members without duplicates', () => {
+    fixture.detectChanges();
+    membersResponse.next({
+      id: 'group-1',
+      name: 'Groupe de test',
+      description: null,
+      members: [
+        { userId: 'aa11bb22-0000-0000-0000-000000000001', role: 'MEMBER' },
+        { userId: 'bb22cc33-0000-0000-0000-000000000002', role: 'MEMBER' },
+        { userId: 'cc33dd44-0000-0000-0000-000000000003', role: 'MEMBER' },
+      ],
+    });
+    fixture.detectChanges();
+
+    const addAll = fixture.nativeElement.querySelector('button[aria-label="Tout ajouter"]') as HTMLButtonElement | null;
+    expect(addAll).not.toBeNull();
+    addAll?.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Membres disponibles (0)');
+    expect(fixture.nativeElement.textContent).toContain('Participants présents (3)');
+    for (const userId of [
+      'aa11bb22-0000-0000-0000-000000000001',
+      'bb22cc33-0000-0000-0000-000000000002',
+      'cc33dd44-0000-0000-0000-000000000003',
+    ]) {
+      expect((fixture.nativeElement.textContent as string).split(userId)).toHaveLength(2);
+    }
+
+    const removeAll = fixture.nativeElement.querySelector('button[aria-label="Tout retirer"]') as HTMLButtonElement | null;
+    expect(removeAll).not.toBeNull();
+    removeAll?.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Membres disponibles (3)');
+    expect(fixture.nativeElement.textContent).toContain('Participants présents (0)');
+  });
+
+  it('requires two participants, shows the simultaneous combat maximum and warns for an odd count', () => {
+    fixture.detectChanges();
+    membersResponse.next({
+      id: 'group-1',
+      name: 'Groupe de test',
+      description: null,
+      members: [
+        { userId: 'aa11bb22-0000-0000-0000-000000000001', role: 'MEMBER' },
+        { userId: 'bb22cc33-0000-0000-0000-000000000002', role: 'MEMBER' },
+        { userId: 'cc33dd44-0000-0000-0000-000000000003', role: 'MEMBER' },
+      ],
+    });
+    fixture.detectChanges();
+
+    const continueButton = fixture.nativeElement.querySelector('ion-button') as (HTMLElement & { disabled: boolean }) | null;
+    expect(continueButton?.disabled).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Participants sélectionnés : 0');
+    expect(fixture.nativeElement.textContent).toContain('Combats simultanés maximum : 0');
+
+    const addFirst = fixture.nativeElement.querySelector(
+      'button[aria-label="Ajouter aa11bb22-0000-0000-0000-000000000001"]',
+    ) as HTMLButtonElement | null;
+    addFirst?.click();
+    fixture.detectChanges();
+    expect(continueButton?.disabled).toBe(true);
+
+    const addSecond = fixture.nativeElement.querySelector(
+      'button[aria-label="Ajouter bb22cc33-0000-0000-0000-000000000002"]',
+    ) as HTMLButtonElement | null;
+    addSecond?.click();
+    fixture.detectChanges();
+    expect(continueButton?.disabled).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Participants sélectionnés : 2');
+    expect(fixture.nativeElement.textContent).toContain('Combats simultanés maximum : 1');
+    expect(fixture.nativeElement.textContent).not.toContain('restera sans adversaire');
+
+    const addThird = fixture.nativeElement.querySelector(
+      'button[aria-label="Ajouter cc33dd44-0000-0000-0000-000000000003"]',
+    ) as HTMLButtonElement | null;
+    addThird?.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Participants sélectionnés : 3');
+    expect(fixture.nativeElement.textContent).toContain('Combats simultanés maximum : 1');
+    expect(fixture.nativeElement.textContent).toContain('restera sans adversaire');
+  });
 });
