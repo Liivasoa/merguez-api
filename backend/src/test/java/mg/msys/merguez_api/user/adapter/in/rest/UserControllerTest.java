@@ -1,6 +1,7 @@
 package mg.msys.merguez_api.user.adapter.in.rest;
 
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -66,5 +67,23 @@ class UserControllerTest {
         }
         verify(createUserUseCase).execute(command);
         verifyNoMoreInteractions(createUserUseCase);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"missing", "empty", "blank"})
+    void invalidNameReturnsBadRequestWithoutInvokingUseCase(String invalidName) throws Exception {
+        String body = switch (invalidName) {
+            case "missing" -> "{}";
+            case "empty" -> "{\"name\":\"\"}";
+            case "blank" -> "{\"name\":\"   \"}";
+            default -> throw new IllegalArgumentException("Unexpected invalid name case: " + invalidName);
+        };
+
+        mockMvc.perform(post("/api/v1/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(createUserUseCase);
     }
 }
