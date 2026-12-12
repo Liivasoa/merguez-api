@@ -2,11 +2,15 @@ package mg.msys.merguez_api.user.domain.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class CreateUserTest {
 
@@ -22,5 +26,13 @@ class CreateUserTest {
         assertNotNull(user.id().value());
         assertEquals(name, user.name());
         assertEquals(Optional.of(photoAddress), user.photoAddress());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", " \t\n "})
+    @DisplayName("User creation is refused when the name is missing, empty, or blank")
+    void userCreationIsRefusedWhenNameIsMissingEmptyOrBlank(String name) {
+        assertThrows(RuntimeException.class, () -> User.create(name, "https://example.com/alice.jpg"));
     }
 }
