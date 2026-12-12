@@ -19,6 +19,20 @@ export interface CreatedGroup {
   description: string | null;
 }
 
+export type GroupMemberRole = 'ADMIN' | 'MEMBER';
+
+export interface GroupMember {
+  userId: string;
+  role: GroupMemberRole;
+}
+
+export interface GroupDetails {
+  id: string;
+  name: string;
+  description: string | null;
+  members: GroupMember[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class GroupsApiService {
   private readonly http = inject(HttpClient);
@@ -31,5 +45,9 @@ export class GroupsApiService {
 
   createGroup(payload: CreateGroupPayload): Observable<CreatedGroup> {
     return this.http.post<CreatedGroup>(`${environment.apiBaseUrl}/api/v1/groups`, payload);
+  }
+
+  getGroup(groupId: string): Observable<GroupDetails> {
+    return this.http.get<GroupDetails>(`${environment.apiBaseUrl}/api/v1/groups/${encodeURIComponent(groupId)}`);
   }
 }

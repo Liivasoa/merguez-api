@@ -27,6 +27,13 @@ ion-header ion-toolbar {
   line-height: 1.5;
 }
 
+.session-ready-page__step {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.875rem;
+}
+
 .session-ready-summary {
   min-width: 0;
 }
