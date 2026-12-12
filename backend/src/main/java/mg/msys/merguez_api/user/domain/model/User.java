@@ -16,6 +16,9 @@ public final class User {
     }
 
     public static User create(String name, String photoAddress) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("User name must not be blank");
+        }
         return new User(new UserId(UUID.randomUUID()), name, photoAddress);
     }
 
