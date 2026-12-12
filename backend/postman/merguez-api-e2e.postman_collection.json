@@ -19,6 +19,34 @@
   ],
   "item": [
     {
+      "name": "0. Créer un utilisateur E2E",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('User created without a photo', function () {",
+              "    pm.response.to.have.status(201);",
+              "    const user = pm.response.json();",
+              "    pm.expect(user.id).to.be.a('string').and.not.empty;",
+              "    pm.expect(user.name).to.equal('E2E group creator');",
+              "    pm.expect(user.photoAddress).to.be.undefined;",
+              "    pm.expect(pm.response.headers.get('Location')).to.include('/api/v1/users/' + user.id);",
+              "    pm.collectionVariables.set('creatorId', user.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"name\": \"E2E group creator\"\n}"},
+        "url": "{{baseUrl}}/api/v1/users"
+      }
+    },
+    {
       "name": "1. Créer un groupe de six membres",
       "event": [
         {"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
