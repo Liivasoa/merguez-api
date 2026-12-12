@@ -38,11 +38,16 @@ export class ParticipantsPage implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.ionViewWillEnter();
+    this.loadMembers();
+  }
+
+  ionViewWillEnter(): void {
     const queryParams = this.route.snapshot.queryParamMap;
     this.roundCount = Math.min(100, this.readPositiveInteger(queryParams.get('roundCount'), 5));
     this.roundDurationMinutes = this.readPositiveInteger(queryParams.get('roundDurationMinutes'), 6);
     this.restDurationSeconds = this.readRestDuration(queryParams.get('restDurationSeconds'), 60);
-    this.loadMembers();
+    this.changeDetector.markForCheck();
   }
 
   ngOnDestroy(): void {
@@ -159,7 +164,10 @@ export class ParticipantsPage implements OnInit, OnDestroy {
       roundCount: this.roundCount,
       roundDurationMinutes: this.roundDurationMinutes,
       restDurationSeconds: this.restDurationSeconds,
-      participantIds: this.selectedMembers.map((member) => member.userId),
+      participantIds:
+        this.isLoading || this.hasError
+          ? this.route.snapshot.queryParamMap.getAll('participantIds')
+          : this.selectedMembers.map((member) => member.userId),
     };
   }
 

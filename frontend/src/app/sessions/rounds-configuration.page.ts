@@ -52,7 +52,7 @@ export class RoundsConfigurationPage implements OnInit {
         roundCount: this.roundCount,
         roundDurationMinutes: this.roundDurationMinutes,
         restDurationSeconds: this.restDurationSeconds,
-        participantIds: this.participantIds,
+        participantIds: this.route.snapshot.queryParamMap.getAll('participantIds'),
       },
     });
   }
