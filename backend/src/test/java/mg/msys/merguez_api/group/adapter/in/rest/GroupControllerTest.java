@@ -60,6 +60,7 @@ import mg.msys.merguez_api.group.application.command.CreateGroupCommand;
 import mg.msys.merguez_api.group.application.command.CreateSessionCommand;
 import mg.msys.merguez_api.group.application.command.StartSessionCommand;
 import mg.msys.merguez_api.group.application.exception.CurrentGroupSessionNotFoundException;
+import mg.msys.merguez_api.group.application.exception.GroupNotFoundException;
 import mg.msys.merguez_api.group.application.exception.RoundOperationRefusedException;
 import mg.msys.merguez_api.group.application.exception.SessionAlreadyStartedException;
 import mg.msys.merguez_api.group.application.exception.SessionClosureRefusedException;
@@ -74,8 +75,9 @@ import mg.msys.merguez_api.group.application.port.in.CloseRoundUseCase;
 import mg.msys.merguez_api.group.application.port.in.CloseSessionUseCase;
 import mg.msys.merguez_api.group.application.port.in.CreateGroupUseCase;
 import mg.msys.merguez_api.group.application.port.in.CreateSessionUseCase;
-import mg.msys.merguez_api.group.application.port.in.GetGroupSessionsUseCase;
 import mg.msys.merguez_api.group.application.port.in.GetCurrentGroupSessionUseCase;
+import mg.msys.merguez_api.group.application.port.in.GetGroupSessionsUseCase;
+import mg.msys.merguez_api.group.application.port.in.GetGroupUseCase;
 import mg.msys.merguez_api.group.application.port.in.ListMyGroupsUseCase;
 import mg.msys.merguez_api.group.application.port.in.StartSessionUseCase;
 import mg.msys.merguez_api.group.application.usecase.AddRoundService;
@@ -117,6 +119,9 @@ class GroupControllerTest {
 
     @MockitoBean
     private GetGroupSessionsUseCase GetGroupSessionsService;
+
+    @MockitoBean
+    private GetGroupUseCase GetGroupService;
 
     @MockitoBean
     private GetCurrentGroupSessionUseCase GetCurrentGroupSessionService;
@@ -1409,5 +1414,40 @@ class GroupControllerTest {
                 .andExpect(jsonPath("$.detail").value("Current group session not found."));
 
         verify(GetCurrentGroupSessionService).execute(groupId);
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/groups/{groupId} returns only the selected group's members")
+    void getGroupReturnsGroupAndMemberIdentifiers() throws Exception {
+        UserId admin = new UserId(UUID.randomUUID());
+        UserId member = new UserId(UUID.randomUUID());
+        Group group = Group.create("Training", admin, List.of(member));
+        when(GetGroupService.execute(group.id())).thenReturn(group);
+
+        mockMvc.perform(get("/api/v1/groups/{groupId}", group.id().value()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(group.id().value().toString()))
+                .andExpect(jsonPath("$.members.length()").value(2))
+                .andExpect(jsonPath("$.members[0].userId").value(admin.value().toString()))
+                .andExpect(jsonPath("$.members[0].role").value("ADMIN"))
+                .andExpect(jsonPath("$.members[1].userId").value(member.value().toString()))
+                .andExpect(jsonPath("$.members[1].role").value("MEMBER"));
+
+        verify(GetGroupService).execute(group.id());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/groups/{groupId} returns 404 for an unknown group")
+    void getGroupReturnsNotFoundWhenGroupDoesNotExist() throws Exception {
+        GroupId groupId = GroupId.random();
+        when(GetGroupService.execute(groupId)).thenThrow(new GroupNotFoundException(groupId));
+
+        mockMvc.perform(get("/api/v1/groups/{groupId}", groupId.value()))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404));
+
+        verify(GetGroupService).execute(groupId);
     }
 }

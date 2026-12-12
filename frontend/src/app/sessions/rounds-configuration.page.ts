@@ -1,15 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  IonBackButton,
-  IonButtons,
-  IonButton,
-  IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonBackButton, IonButtons, IonButton, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 
 type TimelineSegment = { kind: 'round' | 'rest'; duration: number };
 
@@ -34,6 +26,7 @@ export class RoundsConfigurationPage implements OnInit {
   readonly roundCountChoices = [1, 3, 5, 8, 10];
   readonly roundDurationChoices = [3, 5, 6, 10];
   readonly restDurationChoices = [0, 30, 60, 90, 120];
+  private participantIds: string[] = [];
 
   ngOnInit(): void {
     const queryParams = this.route.snapshot.queryParamMap;
@@ -45,10 +38,8 @@ export class RoundsConfigurationPage implements OnInit {
       queryParams.get('roundDurationMinutes'),
       this.roundDurationMinutes,
     );
-    this.restDurationSeconds = this.readRestDuration(
-      queryParams.get('restDurationSeconds'),
-      this.restDurationSeconds,
-    );
+    this.restDurationSeconds = this.readRestDuration(queryParams.get('restDurationSeconds'), this.restDurationSeconds);
+    this.participantIds = queryParams.getAll('participantIds');
   }
 
   get sessionsUrl(): string {
@@ -56,16 +47,14 @@ export class RoundsConfigurationPage implements OnInit {
   }
 
   continue(): void {
-    void this.router.navigate(
-      ['/groups', this.groupId, 'sessions', this.sessionId, 'ready'],
-      {
-        queryParams: {
-          roundCount: this.roundCount,
-          roundDurationMinutes: this.roundDurationMinutes,
-          restDurationSeconds: this.restDurationSeconds,
-        },
+    void this.router.navigate(['/groups', this.groupId, 'sessions', this.sessionId, 'participants'], {
+      queryParams: {
+        roundCount: this.roundCount,
+        roundDurationMinutes: this.roundDurationMinutes,
+        restDurationSeconds: this.restDurationSeconds,
+        participantIds: this.route.snapshot.queryParamMap.getAll('participantIds'),
       },
-    );
+    });
   }
 
   get totalCombatDurationSeconds(): number {
@@ -82,9 +71,7 @@ export class RoundsConfigurationPage implements OnInit {
 
   get timelineSegments(): TimelineSegment[] {
     return Array.from({ length: this.roundCount }, (_, index) => {
-      const segments: TimelineSegment[] = [
-        { kind: 'round', duration: this.roundDurationMinutes * 60 },
-      ];
+      const segments: TimelineSegment[] = [{ kind: 'round', duration: this.roundDurationMinutes * 60 }];
       if (index < this.roundCount - 1 && this.restDurationSeconds > 0) {
         segments.push({ kind: 'rest', duration: this.restDurationSeconds });
       }
@@ -156,8 +143,6 @@ export class RoundsConfigurationPage implements OnInit {
       return fallback;
     }
     const parsedValue = Number(value);
-    return Number.isInteger(parsedValue) && parsedValue >= 0
-      ? Math.floor(parsedValue / 15) * 15
-      : fallback;
+    return Number.isInteger(parsedValue) && parsedValue >= 0 ? Math.floor(parsedValue / 15) * 15 : fallback;
   }
 }

@@ -1,0 +1,122 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" aria-label="Retour à la configuration" (click)="backToConfiguration()">
+        <ion-icon slot="start" name="arrow-back-outline" aria-hidden="true"></ion-icon>
+        Configuration
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Participants</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="participants-page">
+    <header class="participants-page__heading">
+      <h1>Participants</h1>
+      <p>Qui participe à la session aujourd'hui ?</p>
+      <span class="participants-page__step">2 sur 3</span>
+    </header>
+
+    @if (isLoading) {
+    <p class="participants-page__status" role="status">Chargement des membres du groupe...</p>
+    } @else if (hasError) {
+    <div class="participants-page__error" role="alert">
+      <p>Impossible de charger les membres. Veuillez réessayer.</p>
+      <button type="button" class="participants-page__retry" aria-label="Réessayer" (click)="retryLoading()">
+        Réessayer
+      </button>
+    </div>
+    } @else if (members.length === 0) {
+    <p class="participants-page__empty">Aucun membre dans ce groupe.</p>
+    } @else {
+    <section class="participants-page__section" aria-labelledby="available-heading">
+      <div class="participants-page__section-heading">
+        <h2 id="available-heading">Membres disponibles <span>({{ availableMembers.length }})</span></h2>
+        @if (availableMembers.length > 0) {
+        <button
+          type="button"
+          class="participants-page__bulk-action"
+          aria-label="Tout ajouter"
+          (click)="addAllMembers()"
+        >
+          Tout ajouter
+        </button>
+        }
+      </div>
+      <div class="participants-page__chips" aria-label="Membres disponibles">
+        @for (member of availableMembers; track member.userId) {
+        <button
+          type="button"
+          class="participants-page__chip participants-page__chip--available"
+          [attr.aria-label]="'Ajouter ' + member.userId"
+          (click)="addMember(member.userId)"
+        >
+          <span class="participants-page__avatar" aria-hidden="true">{{ memberInitials(member.userId) }}</span>
+          <span class="participants-page__member-id">{{ member.userId }}</span>
+          <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+        </button>
+        } @empty {
+        <p class="participants-page__empty">Tous les membres ont été ajoutés.</p>
+        }
+      </div>
+    </section>
+
+    <section class="participants-page__section participants-page__section--selected" aria-labelledby="selected-heading">
+      <div class="participants-page__section-heading">
+        <h2 id="selected-heading">Participants présents <span>({{ selectedCount }})</span></h2>
+        @if (selectedCount > 0) {
+        <button
+          type="button"
+          class="participants-page__bulk-action"
+          aria-label="Tout retirer"
+          (click)="removeAllMembers()"
+        >
+          Tout retirer
+        </button>
+        }
+      </div>
+      <div class="participants-page__chips" aria-label="Participants sélectionnés">
+        @for (member of selectedMembers; track member.userId) {
+        <button
+          type="button"
+          class="participants-page__chip participants-page__chip--selected"
+          [attr.aria-label]="'Retirer ' + member.userId"
+          (click)="removeMember(member.userId)"
+        >
+          <span class="participants-page__avatar" aria-hidden="true">{{ memberInitials(member.userId) }}</span>
+          <span class="participants-page__member-id">{{ member.userId }}</span>
+          <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+        </button>
+        } @empty {
+        <p class="participants-page__empty">Ajoutez des participants pour préparer les combats.</p>
+        }
+      </div>
+    </section>
+
+    @if (selectedCount % 2 === 1) {
+    <p class="participants-page__odd-note" role="note">
+      Un participant restera sans adversaire à chaque round si tous les autres combattent.
+    </p>
+    }
+
+    <section class="participants-page__summary" aria-labelledby="participants-summary-heading">
+      <h2 id="participants-summary-heading">Récapitulatif</h2>
+      <p><span>Participants sélectionnés :</span><strong>{{ ' ' + selectedCount }}</strong></p>
+      <p><span>Combats simultanés maximum :</span><strong>{{ ' ' + maxSimultaneousCombats }}</strong></p>
+    </section>
+
+    <div class="participants-page__actions">
+      <ion-button
+        class="participants-page__continue"
+        size="large"
+        expand="block"
+        [disabled]="!canContinue"
+        (click)="continue()"
+      >
+        Continuer
+      </ion-button>
+    </div>
+    }
+  </main>
+</ion-content>
