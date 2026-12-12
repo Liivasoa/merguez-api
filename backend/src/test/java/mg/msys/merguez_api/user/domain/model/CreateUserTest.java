@@ -28,6 +28,19 @@ class CreateUserTest {
         assertEquals(Optional.of(photoAddress), user.photoAddress());
     }
 
+    @Test
+    @DisplayName("A user is created with a name and no photo address")
+    void userIsCreatedWithNameAndNoPhotoAddress() {
+        String name = "Alice";
+
+        User user = User.create(name, null);
+
+        assertNotNull(user.id());
+        assertNotNull(user.id().value());
+        assertEquals(name, user.name());
+        assertEquals(Optional.empty(), user.photoAddress());
+    }
+
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {" ", " \t\n "})
